@@ -8,9 +8,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useAnalyseProperty } from "@workspace/api-client-react";
-import { Loader2, TrendingUp, Building, MapPin, Calculator, PiggyBank, Target } from "lucide-react";
-import { AnalyseRequest, AnalyseResponse } from "@workspace/api-client-react/src/generated/api.schemas";
+import { Loader2, Building, MapPin, Calculator, PiggyBank, Target } from "lucide-react";
+import type { AnalyseRequest } from "@workspace/api-client-react";
 import { Badge } from "@/components/ui/badge";
+import AppHeader from "@/components/AppHeader";
+import { formatGBP, formatPercent, getScoreColor } from "@/lib/format";
 
 const formSchema = z.object({
   address: z.string().min(5, "Address is required"),
@@ -29,6 +31,7 @@ export default function Home() {
   const { mutate, isPending, data: responseData } = useAnalyseProperty();
 
   const form = useForm<FormValues>({
+
     resolver: zodResolver(formSchema),
     defaultValues: {
       address: "",
@@ -56,22 +59,6 @@ export default function Home() {
     
     mutate({ data });
   }
-
-  // Format currency
-  const formatGBP = (amount: number) => {
-    return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(amount);
-  };
-
-  // Format percentage
-  const formatPercent = (percent: number) => {
-    return new Intl.NumberFormat('en-GB', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 2 }).format(percent / 100);
-  };
-
-  const getScoreColor = (score: number) => {
-    if (score >= 80) return "text-emerald-500";
-    if (score >= 60) return "text-amber-500";
-    return "text-red-500";
-  };
 
   const renderGauge = (score: number) => {
     const percentage = Math.min(Math.max(score, 0), 100);
@@ -103,19 +90,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card">
-        <div className="container mx-auto max-w-7xl px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="bg-primary text-primary-foreground p-2 rounded-md">
-              <TrendingUp className="h-5 w-5" />
-            </div>
-            <h1 className="font-bold text-xl tracking-tight text-primary">PropAnalyser</h1>
-          </div>
-          <div className="text-sm font-mono text-muted-foreground">
-            UK Market Data
-          </div>
-        </div>
-      </header>
+      <AppHeader />
 
       <main className="container mx-auto max-w-7xl px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
