@@ -20,8 +20,6 @@ import type {
   AnalyseRequest,
   AnalyseResponse,
   HealthStatus,
-  ImportRequest,
-  ImportResponse,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -108,92 +106,6 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
-
-/**
- * @summary Import property details from a Rightmove URL
- */
-export const getImportPropertyUrl = () => {
-  return `/api/import`;
-};
-
-export const importProperty = async (
-  importRequest: ImportRequest,
-  options?: RequestInit,
-): Promise<ImportResponse> => {
-  return customFetch<ImportResponse>(getImportPropertyUrl(), {
-    ...options,
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...options?.headers },
-    body: JSON.stringify(importRequest),
-  });
-};
-
-export const getImportPropertyMutationOptions = <
-  TError = ErrorType<unknown>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof importProperty>>,
-    TError,
-    { data: BodyType<ImportRequest> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof importProperty>>,
-  TError,
-  { data: BodyType<ImportRequest> },
-  TContext
-> => {
-  const mutationKey = ["importProperty"];
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      "mutationKey" in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof importProperty>>,
-    { data: BodyType<ImportRequest> }
-  > = (props) => {
-    const { data } = props ?? {};
-
-    return importProperty(data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type ImportPropertyMutationResult = NonNullable<
-  Awaited<ReturnType<typeof importProperty>>
->;
-export type ImportPropertyMutationBody = BodyType<ImportRequest>;
-export type ImportPropertyMutationError = ErrorType<unknown>;
-
-/**
- * @summary Import property details from a Rightmove URL
- */
-export const useImportProperty = <
-  TError = ErrorType<unknown>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof importProperty>>,
-    TError,
-    { data: BodyType<ImportRequest> },
-    TContext
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseMutationResult<
-  Awaited<ReturnType<typeof importProperty>>,
-  TError,
-  { data: BodyType<ImportRequest> },
-  TContext
-> => {
-  return useMutation(getImportPropertyMutationOptions(options));
-};
 
 /**
  * Analyses a property and returns investment score, yield, strategy, BRRR metrics, and AI summary

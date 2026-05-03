@@ -26,24 +26,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
-  /import:
-    post:
-      operationId: importProperty
-      tags: [analyse]
-      summary: Import property details from a Rightmove URL
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ImportRequest"
-      responses:
-        "200":
-          description: Extracted property details
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ImportResponse"
   /analyse:
     post:
       operationId: analyseProperty
@@ -72,33 +54,6 @@ components:
           type: string
       required:
         - status
-    ImportRequest:
-      type: object
-      properties:
-        url:
-          type: string
-          description: Rightmove property URL
-      required:
-        - url
-    ImportResponse:
-      type: object
-      properties:
-        address:
-          type: string
-        purchasePrice:
-          type: number
-        bedrooms:
-          type: integer
-          nullable: true
-        propertyType:
-          type: string
-        sourceUrl:
-          type: string
-      required:
-        - address
-        - purchasePrice
-        - propertyType
-        - sourceUrl
     AnalyseRequest:
       type: object
       properties:
