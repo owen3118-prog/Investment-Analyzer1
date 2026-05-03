@@ -16,6 +16,21 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
+ * @summary Import property details from a Rightmove URL
+ */
+export const ImportPropertyBody = zod.object({
+  url: zod.string().describe("Rightmove property URL"),
+});
+
+export const ImportPropertyResponse = zod.object({
+  address: zod.string(),
+  purchasePrice: zod.number(),
+  bedrooms: zod.number().nullish(),
+  propertyType: zod.string(),
+  sourceUrl: zod.string(),
+});
+
+/**
  * Analyses a property and returns investment score, yield, strategy, BRRR metrics, and AI summary
  * @summary Analyse a property investment
  */

@@ -9,6 +9,19 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface ImportRequest {
+  /** Rightmove property URL */
+  url: string;
+}
+
+export interface ImportResponse {
+  address: string;
+  purchasePrice: number;
+  bedrooms?: number | null;
+  propertyType: string;
+  sourceUrl: string;
+}
+
 export interface AnalyseRequest {
   /** Property address */
   address: string;
