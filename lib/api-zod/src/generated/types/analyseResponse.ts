@@ -6,13 +6,14 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { BrrrMetrics } from "./brrrMetrics";
+import type { FlipMetrics } from "./flipMetrics";
 
 export interface AnalyseResponse {
   /** Investment score out of 100 */
   score: number;
   /** Gross annual yield as a percentage */
   yield: number;
-  /** Recommended investment strategy (e.g. BRRR, Buy-to-Let, HMO) */
+  /** Recommended investment strategy (e.g. BRRR, Buy-to-Let, HMO, Flip) */
   strategy: string;
   /** AI-generated investment summary */
   ai: string;
@@ -20,5 +21,8 @@ export interface AnalyseResponse {
   cashflow?: number;
   /** Estimated return on investment as a percentage */
   roi?: number;
+  /** Monthly mortgage payment on initial purchase in GBP */
+  monthlyMortgage?: number;
   brrr?: BrrrMetrics;
+  flip?: FlipMetrics;
 }

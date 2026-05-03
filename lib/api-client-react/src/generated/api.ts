@@ -19,7 +19,10 @@ import type {
 import type {
   AnalyseRequest,
   AnalyseResponse,
+  ErrorResponse,
   HealthStatus,
+  ScrapeRequest,
+  ScrapeResponse,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -108,7 +111,94 @@ export function useHealthCheck<
 }
 
 /**
- * Analyses a property and returns investment score, yield, strategy, BRRR metrics, and AI summary
+ * Fetches a Rightmove listing URL and extracts property data
+ * @summary Scrape a property listing
+ */
+export const getScrapePropertyUrl = () => {
+  return `/api/scrape`;
+};
+
+export const scrapeProperty = async (
+  scrapeRequest: ScrapeRequest,
+  options?: RequestInit,
+): Promise<ScrapeResponse> => {
+  return customFetch<ScrapeResponse>(getScrapePropertyUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(scrapeRequest),
+  });
+};
+
+export const getScrapePropertyMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof scrapeProperty>>,
+    TError,
+    { data: BodyType<ScrapeRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof scrapeProperty>>,
+  TError,
+  { data: BodyType<ScrapeRequest> },
+  TContext
+> => {
+  const mutationKey = ["scrapeProperty"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof scrapeProperty>>,
+    { data: BodyType<ScrapeRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return scrapeProperty(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ScrapePropertyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof scrapeProperty>>
+>;
+export type ScrapePropertyMutationBody = BodyType<ScrapeRequest>;
+export type ScrapePropertyMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Scrape a property listing
+ */
+export const useScrapeProperty = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof scrapeProperty>>,
+    TError,
+    { data: BodyType<ScrapeRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof scrapeProperty>>,
+  TError,
+  { data: BodyType<ScrapeRequest> },
+  TContext
+> => {
+  return useMutation(getScrapePropertyMutationOptions(options));
+};
+
+/**
+ * Analyses a property and returns investment score, yield, strategy, BRRR metrics, flip metrics, and AI summary
  * @summary Analyse a property investment
  */
 export const getAnalysePropertyUrl = () => {

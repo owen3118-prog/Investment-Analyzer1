@@ -7,6 +7,12 @@
  */
 
 export * from "./analyseRequest";
+export * from "./analyseRequestExitStrategy";
+export * from "./analyseRequestMortgageType";
 export * from "./analyseResponse";
 export * from "./brrrMetrics";
+export * from "./errorResponse";
+export * from "./flipMetrics";
 export * from "./healthStatus";
+export * from "./scrapeRequest";
+export * from "./scrapeResponse";

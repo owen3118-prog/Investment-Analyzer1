@@ -7,7 +7,7 @@
  */
 
 /**
- * BRRR-specific metrics (only present when GDV is provided)
+ * BRRR-specific metrics (only present when GDV is provided and strategy is brrr)
  */
 export interface BrrrMetrics {
   /** Gross Development Value in GBP */

@@ -16,7 +16,30 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * Analyses a property and returns investment score, yield, strategy, BRRR metrics, and AI summary
+ * Fetches a Rightmove listing URL and extracts property data
+ * @summary Scrape a property listing
+ */
+export const ScrapePropertyBody = zod.object({
+  url: zod.string().describe("Rightmove listing URL"),
+});
+
+export const ScrapePropertyResponse = zod.object({
+  address: zod.string().describe("Property address"),
+  price: zod.number().optional().describe("Listed price in GBP"),
+  bedrooms: zod.number().optional().describe("Number of bedrooms"),
+  propertyType: zod.string().optional().describe("Type of property"),
+  description: zod
+    .string()
+    .optional()
+    .describe("Short property description\/summary"),
+  monthlyRent: zod
+    .number()
+    .optional()
+    .describe("Estimated monthly rent (if on a lettings listing)"),
+});
+
+/**
+ * Analyses a property and returns investment score, yield, strategy, BRRR metrics, flip metrics, and AI summary
  * @summary Analyse a property investment
  */
 export const AnalysePropertyBody = zod.object({
@@ -40,6 +63,18 @@ export const AnalysePropertyBody = zod.object({
     .number()
     .optional()
     .describe("Deposit percentage for initial purchase"),
+  mortgageType: zod
+    .enum(["repayment", "interest-only"])
+    .optional()
+    .describe("Mortgage repayment type: repayment or interest-only"),
+  mortgageTerm: zod
+    .number()
+    .optional()
+    .describe("Mortgage term in years (default 25)"),
+  exitStrategy: zod
+    .enum(["rental", "flip", "brrr", "hmo", "residential"])
+    .optional()
+    .describe("Investment exit strategy: rental, flip, brrr, hmo, residential"),
   gdv: zod
     .number()
     .optional()
@@ -54,6 +89,20 @@ export const AnalysePropertyBody = zod.object({
     .number()
     .optional()
     .describe("Total buying costs (stamp duty, legal, survey etc.) in GBP"),
+  sellingCosts: zod
+    .number()
+    .optional()
+    .describe(
+      "Total selling costs (estate agent, legal etc.) in GBP — used for flip",
+    ),
+  bridgingRate: zod
+    .number()
+    .optional()
+    .describe("Monthly bridging finance rate as a percentage (used for flip)"),
+  bridgingTermMonths: zod
+    .number()
+    .optional()
+    .describe("Number of months bridging finance is held (used for flip)"),
 });
 
 export const AnalysePropertyResponse = zod.object({
@@ -61,7 +110,9 @@ export const AnalysePropertyResponse = zod.object({
   yield: zod.number().describe("Gross annual yield as a percentage"),
   strategy: zod
     .string()
-    .describe("Recommended investment strategy (e.g. BRRR, Buy-to-Let, HMO)"),
+    .describe(
+      "Recommended investment strategy (e.g. BRRR, Buy-to-Let, HMO, Flip)",
+    ),
   ai: zod.string().describe("AI-generated investment summary"),
   cashflow: zod
     .number()
@@ -71,6 +122,10 @@ export const AnalysePropertyResponse = zod.object({
     .number()
     .optional()
     .describe("Estimated return on investment as a percentage"),
+  monthlyMortgage: zod
+    .number()
+    .optional()
+    .describe("Monthly mortgage payment on initial purchase in GBP"),
   brrr: zod
     .object({
       gdv: zod.number().describe("Gross Development Value in GBP"),
@@ -113,5 +168,34 @@ export const AnalysePropertyResponse = zod.object({
         .describe("One of: Excellent, Good, Marginal, Poor"),
     })
     .optional()
-    .describe("BRRR-specific metrics (only present when GDV is provided)"),
+    .describe(
+      "BRRR-specific metrics (only present when GDV is provided and strategy is brrr)",
+    ),
+  flip: zod
+    .object({
+      gdv: zod.number().describe("Gross Development Value — sale price in GBP"),
+      totalCosts: zod
+        .number()
+        .describe(
+          "Total all-in costs (purchase + refurb + buying costs + selling costs + finance) in GBP",
+        ),
+      grossProfit: zod
+        .number()
+        .describe("Gross profit before finance costs in GBP"),
+      netProfit: zod
+        .number()
+        .describe("Net profit after all costs including finance in GBP"),
+      roi: zod
+        .number()
+        .describe("ROI as a percentage of total capital deployed"),
+      bridgingCost: zod.number().describe("Total bridging finance cost in GBP"),
+      sellingCosts: zod
+        .number()
+        .describe("Selling costs (agent + legal) in GBP"),
+      dealVerdict: zod
+        .string()
+        .describe("One of: Excellent, Good, Marginal, Poor"),
+    })
+    .optional()
+    .describe("Flip-specific metrics (buy, refurb, sell)"),
 });

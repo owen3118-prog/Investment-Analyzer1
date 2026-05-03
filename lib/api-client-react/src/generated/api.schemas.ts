@@ -5,9 +5,58 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface ErrorResponse {
+  error: string;
+}
+
 export interface HealthStatus {
   status: string;
 }
+
+export interface ScrapeRequest {
+  /** Rightmove listing URL */
+  url: string;
+}
+
+export interface ScrapeResponse {
+  /** Property address */
+  address: string;
+  /** Listed price in GBP */
+  price?: number;
+  /** Number of bedrooms */
+  bedrooms?: number;
+  /** Type of property */
+  propertyType?: string;
+  /** Short property description/summary */
+  description?: string;
+  /** Estimated monthly rent (if on a lettings listing) */
+  monthlyRent?: number;
+}
+
+/**
+ * Mortgage repayment type: repayment or interest-only
+ */
+export type AnalyseRequestMortgageType =
+  (typeof AnalyseRequestMortgageType)[keyof typeof AnalyseRequestMortgageType];
+
+export const AnalyseRequestMortgageType = {
+  repayment: "repayment",
+  "interest-only": "interest-only",
+} as const;
+
+/**
+ * Investment exit strategy: rental, flip, brrr, hmo, residential
+ */
+export type AnalyseRequestExitStrategy =
+  (typeof AnalyseRequestExitStrategy)[keyof typeof AnalyseRequestExitStrategy];
+
+export const AnalyseRequestExitStrategy = {
+  rental: "rental",
+  flip: "flip",
+  brrr: "brrr",
+  hmo: "hmo",
+  residential: "residential",
+} as const;
 
 export interface AnalyseRequest {
   /** Property address */
@@ -26,16 +75,28 @@ export interface AnalyseRequest {
   mortgageRate?: number;
   /** Deposit percentage for initial purchase */
   depositPercent?: number;
+  /** Mortgage repayment type: repayment or interest-only */
+  mortgageType?: AnalyseRequestMortgageType;
+  /** Mortgage term in years (default 25) */
+  mortgageTerm?: number;
+  /** Investment exit strategy: rental, flip, brrr, hmo, residential */
+  exitStrategy?: AnalyseRequestExitStrategy;
   /** Gross Development Value — estimated post-refurb market value in GBP */
   gdv?: number;
   /** LTV percentage to refinance at (e.g. 75) */
   refinanceLtv?: number;
   /** Total buying costs (stamp duty, legal, survey etc.) in GBP */
   buyingCosts?: number;
+  /** Total selling costs (estate agent, legal etc.) in GBP — used for flip */
+  sellingCosts?: number;
+  /** Monthly bridging finance rate as a percentage (used for flip) */
+  bridgingRate?: number;
+  /** Number of months bridging finance is held (used for flip) */
+  bridgingTermMonths?: number;
 }
 
 /**
- * BRRR-specific metrics (only present when GDV is provided)
+ * BRRR-specific metrics (only present when GDV is provided and strategy is brrr)
  */
 export interface BrrrMetrics {
   /** Gross Development Value in GBP */
@@ -62,12 +123,34 @@ export interface BrrrMetrics {
   dealVerdict: string;
 }
 
+/**
+ * Flip-specific metrics (buy, refurb, sell)
+ */
+export interface FlipMetrics {
+  /** Gross Development Value — sale price in GBP */
+  gdv: number;
+  /** Total all-in costs (purchase + refurb + buying costs + selling costs + finance) in GBP */
+  totalCosts: number;
+  /** Gross profit before finance costs in GBP */
+  grossProfit: number;
+  /** Net profit after all costs including finance in GBP */
+  netProfit: number;
+  /** ROI as a percentage of total capital deployed */
+  roi: number;
+  /** Total bridging finance cost in GBP */
+  bridgingCost: number;
+  /** Selling costs (agent + legal) in GBP */
+  sellingCosts: number;
+  /** One of: Excellent, Good, Marginal, Poor */
+  dealVerdict: string;
+}
+
 export interface AnalyseResponse {
   /** Investment score out of 100 */
   score: number;
   /** Gross annual yield as a percentage */
   yield: number;
-  /** Recommended investment strategy (e.g. BRRR, Buy-to-Let, HMO) */
+  /** Recommended investment strategy (e.g. BRRR, Buy-to-Let, HMO, Flip) */
   strategy: string;
   /** AI-generated investment summary */
   ai: string;
@@ -75,5 +158,8 @@ export interface AnalyseResponse {
   cashflow?: number;
   /** Estimated return on investment as a percentage */
   roi?: number;
+  /** Monthly mortgage payment on initial purchase in GBP */
+  monthlyMortgage?: number;
   brrr?: BrrrMetrics;
+  flip?: FlipMetrics;
 }

@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: analyse
     description: Property investment analysis
+  - name: scrape
+    description: Property listing scraping
 paths:
   /healthz:
     get:
@@ -26,12 +28,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /scrape:
+    post:
+      operationId: scrapeProperty
+      tags: [scrape]
+      summary: Scrape a property listing
+      description: Fetches a Rightmove listing URL and extracts property data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScrapeRequest"
+      responses:
+        "200":
+          description: Scraped property data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScrapeResponse"
+        "400":
+          description: Invalid request or scrape failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /analyse:
     post:
       operationId: analyseProperty
       tags: [analyse]
       summary: Analyse a property investment
-      description: Analyses a property and returns investment score, yield, strategy, BRRR metrics, and AI summary
+      description: Analyses a property and returns investment score, yield, strategy, BRRR metrics, flip metrics, and AI summary
       requestBody:
         required: true
         content:
@@ -47,6 +74,13 @@ paths:
                 $ref: "#/components/schemas/AnalyseResponse"
 components:
   schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
     HealthStatus:
       type: object
       properties:
@@ -54,6 +88,37 @@ components:
           type: string
       required:
         - status
+    ScrapeRequest:
+      type: object
+      properties:
+        url:
+          type: string
+          description: Rightmove listing URL
+      required:
+        - url
+    ScrapeResponse:
+      type: object
+      properties:
+        address:
+          type: string
+          description: Property address
+        price:
+          type: number
+          description: Listed price in GBP
+        bedrooms:
+          type: integer
+          description: Number of bedrooms
+        propertyType:
+          type: string
+          description: Type of property
+        description:
+          type: string
+          description: Short property description/summary
+        monthlyRent:
+          type: number
+          description: Estimated monthly rent (if on a lettings listing)
+      required:
+        - address
     AnalyseRequest:
       type: object
       properties:
@@ -81,6 +146,17 @@ components:
         depositPercent:
           type: number
           description: Deposit percentage for initial purchase
+        mortgageType:
+          type: string
+          description: "Mortgage repayment type: repayment or interest-only"
+          enum: [repayment, interest-only]
+        mortgageTerm:
+          type: number
+          description: Mortgage term in years (default 25)
+        exitStrategy:
+          type: string
+          description: "Investment exit strategy: rental, flip, brrr, hmo, residential"
+          enum: [rental, flip, brrr, hmo, residential]
         gdv:
           type: number
           description: Gross Development Value — estimated post-refurb market value in GBP
@@ -90,6 +166,15 @@ components:
         buyingCosts:
           type: number
           description: Total buying costs (stamp duty, legal, survey etc.) in GBP
+        sellingCosts:
+          type: number
+          description: Total selling costs (estate agent, legal etc.) in GBP — used for flip
+        bridgingRate:
+          type: number
+          description: Monthly bridging finance rate as a percentage (used for flip)
+        bridgingTermMonths:
+          type: number
+          description: Number of months bridging finance is held (used for flip)
       required:
         - address
         - purchasePrice
@@ -105,7 +190,7 @@ components:
           description: Gross annual yield as a percentage
         strategy:
           type: string
-          description: Recommended investment strategy (e.g. BRRR, Buy-to-Let, HMO)
+          description: Recommended investment strategy (e.g. BRRR, Buy-to-Let, HMO, Flip)
         ai:
           type: string
           description: AI-generated investment summary
@@ -115,8 +200,13 @@ components:
         roi:
           type: number
           description: Estimated return on investment as a percentage
+        monthlyMortgage:
+          type: number
+          description: Monthly mortgage payment on initial purchase in GBP
         brrr:
           $ref: "#/components/schemas/BrrrMetrics"
+        flip:
+          $ref: "#/components/schemas/FlipMetrics"
       required:
         - score
         - yield
@@ -124,7 +214,7 @@ components:
         - ai
     BrrrMetrics:
       type: object
-      description: BRRR-specific metrics (only present when GDV is provided)
+      description: BRRR-specific metrics (only present when GDV is provided and strategy is brrr)
       properties:
         gdv:
           type: number
@@ -169,4 +259,41 @@ components:
         - moneyPulledOut
         - newMortgagePayment
         - cashflowAfterRefinance
+        - dealVerdict
+    FlipMetrics:
+      type: object
+      description: Flip-specific metrics (buy, refurb, sell)
+      properties:
+        gdv:
+          type: number
+          description: Gross Development Value — sale price in GBP
+        totalCosts:
+          type: number
+          description: Total all-in costs (purchase + refurb + buying costs + selling costs + finance) in GBP
+        grossProfit:
+          type: number
+          description: Gross profit before finance costs in GBP
+        netProfit:
+          type: number
+          description: Net profit after all costs including finance in GBP
+        roi:
+          type: number
+          description: ROI as a percentage of total capital deployed
+        bridgingCost:
+          type: number
+          description: Total bridging finance cost in GBP
+        sellingCosts:
+          type: number
+          description: Selling costs (agent + legal) in GBP
+        dealVerdict:
+          type: string
+          description: "One of: Excellent, Good, Marginal, Poor"
+      required:
+        - gdv
+        - totalCosts
+        - grossProfit
+        - netProfit
+        - roi
+        - bridgingCost
+        - sellingCosts
         - dealVerdict

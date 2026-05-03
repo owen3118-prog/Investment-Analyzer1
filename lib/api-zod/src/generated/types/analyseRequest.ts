@@ -5,6 +5,8 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { AnalyseRequestExitStrategy } from "./analyseRequestExitStrategy";
+import type { AnalyseRequestMortgageType } from "./analyseRequestMortgageType";
 
 export interface AnalyseRequest {
   /** Property address */
@@ -23,10 +25,22 @@ export interface AnalyseRequest {
   mortgageRate?: number;
   /** Deposit percentage for initial purchase */
   depositPercent?: number;
+  /** Mortgage repayment type: repayment or interest-only */
+  mortgageType?: AnalyseRequestMortgageType;
+  /** Mortgage term in years (default 25) */
+  mortgageTerm?: number;
+  /** Investment exit strategy: rental, flip, brrr, hmo, residential */
+  exitStrategy?: AnalyseRequestExitStrategy;
   /** Gross Development Value — estimated post-refurb market value in GBP */
   gdv?: number;
   /** LTV percentage to refinance at (e.g. 75) */
   refinanceLtv?: number;
   /** Total buying costs (stamp duty, legal, survey etc.) in GBP */
   buyingCosts?: number;
+  /** Total selling costs (estate agent, legal etc.) in GBP — used for flip */
+  sellingCosts?: number;
+  /** Monthly bridging finance rate as a percentage (used for flip) */
+  bridgingRate?: number;
+  /** Number of months bridging finance is held (used for flip) */
+  bridgingTermMonths?: number;
 }
