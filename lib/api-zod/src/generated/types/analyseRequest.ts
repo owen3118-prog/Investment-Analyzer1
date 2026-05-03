@@ -21,6 +21,12 @@ export interface AnalyseRequest {
   renovationCost?: number;
   /** Mortgage interest rate as a percentage */
   mortgageRate?: number;
-  /** Deposit percentage */
+  /** Deposit percentage for initial purchase */
   depositPercent?: number;
+  /** Gross Development Value — estimated post-refurb market value in GBP */
+  gdv?: number;
+  /** LTV percentage to refinance at (e.g. 75) */
+  refinanceLtv?: number;
+  /** Total buying costs (stamp duty, legal, survey etc.) in GBP */
+  buyingCosts?: number;
 }

@@ -108,7 +108,7 @@ export function useHealthCheck<
 }
 
 /**
- * Analyses a property and returns investment score, yield, strategy, and AI summary
+ * Analyses a property and returns investment score, yield, strategy, BRRR metrics, and AI summary
  * @summary Analyse a property investment
  */
 export const getAnalysePropertyUrl = () => {

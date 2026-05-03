@@ -24,8 +24,42 @@ export interface AnalyseRequest {
   renovationCost?: number;
   /** Mortgage interest rate as a percentage */
   mortgageRate?: number;
-  /** Deposit percentage */
+  /** Deposit percentage for initial purchase */
   depositPercent?: number;
+  /** Gross Development Value — estimated post-refurb market value in GBP */
+  gdv?: number;
+  /** LTV percentage to refinance at (e.g. 75) */
+  refinanceLtv?: number;
+  /** Total buying costs (stamp duty, legal, survey etc.) in GBP */
+  buyingCosts?: number;
+}
+
+/**
+ * BRRR-specific metrics (only present when GDV is provided)
+ */
+export interface BrrrMetrics {
+  /** Gross Development Value in GBP */
+  gdv: number;
+  /** Equity created through refurb (GDV - purchase price - renovation cost) in GBP */
+  equityCreated: number;
+  /** Amount released on refinance in GBP */
+  refinanceAmount: number;
+  /** LTV used for refinance calculation */
+  refinanceLtv: number;
+  /** Total capital deployed (purchase + refurb + buying costs) in GBP */
+  totalMoneyIn: number;
+  /** Capital still tied up after refinance in GBP (negative = money pulled out) */
+  moneyLeftIn: number;
+  /** Capital recycled back to investor in GBP (0 if none) */
+  moneyPulledOut: number;
+  /** Monthly repayment on refinanced mortgage in GBP */
+  newMortgagePayment: number;
+  /** Monthly cashflow after refinanced mortgage in GBP */
+  cashflowAfterRefinance: number;
+  /** Annual ROI based on money left in (null if nothing left in) */
+  roiOnMoneyLeftIn?: number;
+  /** One of: Excellent, Good, Marginal, Poor */
+  dealVerdict: string;
 }
 
 export interface AnalyseResponse {
@@ -37,8 +71,9 @@ export interface AnalyseResponse {
   strategy: string;
   /** AI-generated investment summary */
   ai: string;
-  /** Estimated monthly cashflow in GBP */
+  /** Estimated monthly cashflow after initial mortgage in GBP */
   cashflow?: number;
   /** Estimated return on investment as a percentage */
   roi?: number;
+  brrr?: BrrrMetrics;
 }

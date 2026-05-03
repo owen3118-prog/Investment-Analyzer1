@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { BrrrMetrics } from "./brrrMetrics";
 
 export interface AnalyseResponse {
   /** Investment score out of 100 */
@@ -15,8 +16,9 @@ export interface AnalyseResponse {
   strategy: string;
   /** AI-generated investment summary */
   ai: string;
-  /** Estimated monthly cashflow in GBP */
+  /** Estimated monthly cashflow after initial mortgage in GBP */
   cashflow?: number;
   /** Estimated return on investment as a percentage */
   roi?: number;
+  brrr?: BrrrMetrics;
 }

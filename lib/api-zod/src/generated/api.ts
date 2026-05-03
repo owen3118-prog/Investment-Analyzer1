@@ -16,7 +16,7 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * Analyses a property and returns investment score, yield, strategy, and AI summary
+ * Analyses a property and returns investment score, yield, strategy, BRRR metrics, and AI summary
  * @summary Analyse a property investment
  */
 export const AnalysePropertyBody = zod.object({
@@ -36,7 +36,24 @@ export const AnalysePropertyBody = zod.object({
     .number()
     .optional()
     .describe("Mortgage interest rate as a percentage"),
-  depositPercent: zod.number().optional().describe("Deposit percentage"),
+  depositPercent: zod
+    .number()
+    .optional()
+    .describe("Deposit percentage for initial purchase"),
+  gdv: zod
+    .number()
+    .optional()
+    .describe(
+      "Gross Development Value — estimated post-refurb market value in GBP",
+    ),
+  refinanceLtv: zod
+    .number()
+    .optional()
+    .describe("LTV percentage to refinance at (e.g. 75)"),
+  buyingCosts: zod
+    .number()
+    .optional()
+    .describe("Total buying costs (stamp duty, legal, survey etc.) in GBP"),
 });
 
 export const AnalysePropertyResponse = zod.object({
@@ -49,9 +66,52 @@ export const AnalysePropertyResponse = zod.object({
   cashflow: zod
     .number()
     .optional()
-    .describe("Estimated monthly cashflow in GBP"),
+    .describe("Estimated monthly cashflow after initial mortgage in GBP"),
   roi: zod
     .number()
     .optional()
     .describe("Estimated return on investment as a percentage"),
+  brrr: zod
+    .object({
+      gdv: zod.number().describe("Gross Development Value in GBP"),
+      equityCreated: zod
+        .number()
+        .describe(
+          "Equity created through refurb (GDV - purchase price - renovation cost) in GBP",
+        ),
+      refinanceAmount: zod
+        .number()
+        .describe("Amount released on refinance in GBP"),
+      refinanceLtv: zod.number().describe("LTV used for refinance calculation"),
+      totalMoneyIn: zod
+        .number()
+        .describe(
+          "Total capital deployed (purchase + refurb + buying costs) in GBP",
+        ),
+      moneyLeftIn: zod
+        .number()
+        .describe(
+          "Capital still tied up after refinance in GBP (negative = money pulled out)",
+        ),
+      moneyPulledOut: zod
+        .number()
+        .describe("Capital recycled back to investor in GBP (0 if none)"),
+      newMortgagePayment: zod
+        .number()
+        .describe("Monthly repayment on refinanced mortgage in GBP"),
+      cashflowAfterRefinance: zod
+        .number()
+        .describe("Monthly cashflow after refinanced mortgage in GBP"),
+      roiOnMoneyLeftIn: zod
+        .number()
+        .optional()
+        .describe(
+          "Annual ROI based on money left in (null if nothing left in)",
+        ),
+      dealVerdict: zod
+        .string()
+        .describe("One of: Excellent, Good, Marginal, Poor"),
+    })
+    .optional()
+    .describe("BRRR-specific metrics (only present when GDV is provided)"),
 });

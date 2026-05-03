@@ -31,7 +31,7 @@ paths:
       operationId: analyseProperty
       tags: [analyse]
       summary: Analyse a property investment
-      description: Analyses a property and returns investment score, yield, strategy, and AI summary
+      description: Analyses a property and returns investment score, yield, strategy, BRRR metrics, and AI summary
       requestBody:
         required: true
         content:
@@ -80,7 +80,16 @@ components:
           description: Mortgage interest rate as a percentage
         depositPercent:
           type: number
-          description: Deposit percentage
+          description: Deposit percentage for initial purchase
+        gdv:
+          type: number
+          description: Gross Development Value — estimated post-refurb market value in GBP
+        refinanceLtv:
+          type: number
+          description: LTV percentage to refinance at (e.g. 75)
+        buyingCosts:
+          type: number
+          description: Total buying costs (stamp duty, legal, survey etc.) in GBP
       required:
         - address
         - purchasePrice
@@ -102,12 +111,62 @@ components:
           description: AI-generated investment summary
         cashflow:
           type: number
-          description: Estimated monthly cashflow in GBP
+          description: Estimated monthly cashflow after initial mortgage in GBP
         roi:
           type: number
           description: Estimated return on investment as a percentage
+        brrr:
+          $ref: "#/components/schemas/BrrrMetrics"
       required:
         - score
         - yield
         - strategy
         - ai
+    BrrrMetrics:
+      type: object
+      description: BRRR-specific metrics (only present when GDV is provided)
+      properties:
+        gdv:
+          type: number
+          description: Gross Development Value in GBP
+        equityCreated:
+          type: number
+          description: Equity created through refurb (GDV - purchase price - renovation cost) in GBP
+        refinanceAmount:
+          type: number
+          description: Amount released on refinance in GBP
+        refinanceLtv:
+          type: number
+          description: LTV used for refinance calculation
+        totalMoneyIn:
+          type: number
+          description: Total capital deployed (purchase + refurb + buying costs) in GBP
+        moneyLeftIn:
+          type: number
+          description: Capital still tied up after refinance in GBP (negative = money pulled out)
+        moneyPulledOut:
+          type: number
+          description: Capital recycled back to investor in GBP (0 if none)
+        newMortgagePayment:
+          type: number
+          description: Monthly repayment on refinanced mortgage in GBP
+        cashflowAfterRefinance:
+          type: number
+          description: Monthly cashflow after refinanced mortgage in GBP
+        roiOnMoneyLeftIn:
+          type: number
+          description: Annual ROI based on money left in (null if nothing left in)
+        dealVerdict:
+          type: string
+          description: "One of: Excellent, Good, Marginal, Poor"
+      required:
+        - gdv
+        - equityCreated
+        - refinanceAmount
+        - refinanceLtv
+        - totalMoneyIn
+        - moneyLeftIn
+        - moneyPulledOut
+        - newMortgagePayment
+        - cashflowAfterRefinance
+        - dealVerdict
