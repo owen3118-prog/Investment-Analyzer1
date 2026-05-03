@@ -14,3 +14,44 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Analyses a property and returns investment score, yield, strategy, and AI summary
+ * @summary Analyse a property investment
+ */
+export const AnalysePropertyBody = zod.object({
+  address: zod.string().describe("Property address"),
+  purchasePrice: zod.number().describe("Purchase price in GBP"),
+  rentalIncome: zod.number().describe("Monthly rental income in GBP"),
+  propertyType: zod
+    .string()
+    .optional()
+    .describe("Type of property (e.g. terraced, flat, detached)"),
+  bedrooms: zod.number().optional().describe("Number of bedrooms"),
+  renovationCost: zod
+    .number()
+    .optional()
+    .describe("Estimated renovation cost in GBP"),
+  mortgageRate: zod
+    .number()
+    .optional()
+    .describe("Mortgage interest rate as a percentage"),
+  depositPercent: zod.number().optional().describe("Deposit percentage"),
+});
+
+export const AnalysePropertyResponse = zod.object({
+  score: zod.number().describe("Investment score out of 100"),
+  yield: zod.number().describe("Gross annual yield as a percentage"),
+  strategy: zod
+    .string()
+    .describe("Recommended investment strategy (e.g. BRRR, Buy-to-Let, HMO)"),
+  ai: zod.string().describe("AI-generated investment summary"),
+  cashflow: zod
+    .number()
+    .optional()
+    .describe("Estimated monthly cashflow in GBP"),
+  roi: zod
+    .number()
+    .optional()
+    .describe("Estimated return on investment as a percentage"),
+});

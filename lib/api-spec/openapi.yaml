@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: analyse
+    description: Property investment analysis
 paths:
   /healthz:
     get:
@@ -24,6 +26,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /analyse:
+    post:
+      operationId: analyseProperty
+      tags: [analyse]
+      summary: Analyse a property investment
+      description: Analyses a property and returns investment score, yield, strategy, and AI summary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyseRequest"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyseResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +54,60 @@ components:
           type: string
       required:
         - status
-
+    AnalyseRequest:
+      type: object
+      properties:
+        address:
+          type: string
+          description: Property address
+        purchasePrice:
+          type: number
+          description: Purchase price in GBP
+        rentalIncome:
+          type: number
+          description: Monthly rental income in GBP
+        propertyType:
+          type: string
+          description: Type of property (e.g. terraced, flat, detached)
+        bedrooms:
+          type: integer
+          description: Number of bedrooms
+        renovationCost:
+          type: number
+          description: Estimated renovation cost in GBP
+        mortgageRate:
+          type: number
+          description: Mortgage interest rate as a percentage
+        depositPercent:
+          type: number
+          description: Deposit percentage
+      required:
+        - address
+        - purchasePrice
+        - rentalIncome
+    AnalyseResponse:
+      type: object
+      properties:
+        score:
+          type: number
+          description: Investment score out of 100
+        yield:
+          type: number
+          description: Gross annual yield as a percentage
+        strategy:
+          type: string
+          description: Recommended investment strategy (e.g. BRRR, Buy-to-Let, HMO)
+        ai:
+          type: string
+          description: AI-generated investment summary
+        cashflow:
+          type: number
+          description: Estimated monthly cashflow in GBP
+        roi:
+          type: number
+          description: Estimated return on investment as a percentage
+      required:
+        - score
+        - yield
+        - strategy
+        - ai

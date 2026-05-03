@@ -8,3 +8,37 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface AnalyseRequest {
+  /** Property address */
+  address: string;
+  /** Purchase price in GBP */
+  purchasePrice: number;
+  /** Monthly rental income in GBP */
+  rentalIncome: number;
+  /** Type of property (e.g. terraced, flat, detached) */
+  propertyType?: string;
+  /** Number of bedrooms */
+  bedrooms?: number;
+  /** Estimated renovation cost in GBP */
+  renovationCost?: number;
+  /** Mortgage interest rate as a percentage */
+  mortgageRate?: number;
+  /** Deposit percentage */
+  depositPercent?: number;
+}
+
+export interface AnalyseResponse {
+  /** Investment score out of 100 */
+  score: number;
+  /** Gross annual yield as a percentage */
+  yield: number;
+  /** Recommended investment strategy (e.g. BRRR, Buy-to-Let, HMO) */
+  strategy: string;
+  /** AI-generated investment summary */
+  ai: string;
+  /** Estimated monthly cashflow in GBP */
+  cashflow?: number;
+  /** Estimated return on investment as a percentage */
+  roi?: number;
+}

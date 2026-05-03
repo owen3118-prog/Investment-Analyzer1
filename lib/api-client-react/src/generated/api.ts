@@ -5,18 +5,25 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  AnalyseRequest,
+  AnalyseResponse,
+  HealthStatus,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +106,90 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Analyses a property and returns investment score, yield, strategy, and AI summary
+ * @summary Analyse a property investment
+ */
+export const getAnalysePropertyUrl = () => {
+  return `/api/analyse`;
+};
+
+export const analyseProperty = async (
+  analyseRequest: AnalyseRequest,
+  options?: RequestInit,
+): Promise<AnalyseResponse> => {
+  return customFetch<AnalyseResponse>(getAnalysePropertyUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(analyseRequest),
+  });
+};
+
+export const getAnalysePropertyMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyseProperty>>,
+    TError,
+    { data: BodyType<AnalyseRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof analyseProperty>>,
+  TError,
+  { data: BodyType<AnalyseRequest> },
+  TContext
+> => {
+  const mutationKey = ["analyseProperty"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof analyseProperty>>,
+    { data: BodyType<AnalyseRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return analyseProperty(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnalysePropertyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof analyseProperty>>
+>;
+export type AnalysePropertyMutationBody = BodyType<AnalyseRequest>;
+export type AnalysePropertyMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Analyse a property investment
+ */
+export const useAnalyseProperty = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof analyseProperty>>,
+    TError,
+    { data: BodyType<AnalyseRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof analyseProperty>>,
+  TError,
+  { data: BodyType<AnalyseRequest> },
+  TContext
+> => {
+  return useMutation(getAnalysePropertyMutationOptions(options));
+};
