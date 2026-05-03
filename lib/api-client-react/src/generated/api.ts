@@ -21,6 +21,8 @@ import type {
   AnalyseResponse,
   ErrorResponse,
   HealthStatus,
+  IntelRequest,
+  IntelResponse,
   ScrapeRequest,
   ScrapeResponse,
 } from "./api.schemas";
@@ -195,6 +197,93 @@ export const useScrapeProperty = <
   TContext
 > => {
   return useMutation(getScrapePropertyMutationOptions(options));
+};
+
+/**
+ * Returns a comprehensive AI-generated property intelligence report including area analysis, EPC data, capital appreciation, tenant demand, and local amenities
+ * @summary Get AI property intelligence report
+ */
+export const getGetPropertyIntelUrl = () => {
+  return `/api/intel`;
+};
+
+export const getPropertyIntel = async (
+  intelRequest: IntelRequest,
+  options?: RequestInit,
+): Promise<IntelResponse> => {
+  return customFetch<IntelResponse>(getGetPropertyIntelUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(intelRequest),
+  });
+};
+
+export const getGetPropertyIntelMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getPropertyIntel>>,
+    TError,
+    { data: BodyType<IntelRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof getPropertyIntel>>,
+  TError,
+  { data: BodyType<IntelRequest> },
+  TContext
+> => {
+  const mutationKey = ["getPropertyIntel"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof getPropertyIntel>>,
+    { data: BodyType<IntelRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return getPropertyIntel(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GetPropertyIntelMutationResult = NonNullable<
+  Awaited<ReturnType<typeof getPropertyIntel>>
+>;
+export type GetPropertyIntelMutationBody = BodyType<IntelRequest>;
+export type GetPropertyIntelMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get AI property intelligence report
+ */
+export const useGetPropertyIntel = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getPropertyIntel>>,
+    TError,
+    { data: BodyType<IntelRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof getPropertyIntel>>,
+  TError,
+  { data: BodyType<IntelRequest> },
+  TContext
+> => {
+  return useMutation(getGetPropertyIntelMutationOptions(options));
 };
 
 /**

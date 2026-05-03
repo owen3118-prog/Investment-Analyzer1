@@ -53,6 +53,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /intel:
+    post:
+      operationId: getPropertyIntel
+      tags: [analyse]
+      summary: Get AI property intelligence report
+      description: Returns a comprehensive AI-generated property intelligence report including area analysis, EPC data, capital appreciation, tenant demand, and local amenities
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IntelRequest"
+      responses:
+        "200":
+          description: Property intelligence report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntelResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /analyse:
     post:
       operationId: analyseProperty
@@ -297,3 +322,90 @@ components:
         - bridgingCost
         - sellingCosts
         - dealVerdict
+    IntelRequest:
+      type: object
+      properties:
+        address:
+          type: string
+          description: Full property address
+        postcode:
+          type: string
+          description: UK postcode (used for EPC lookup)
+        purchasePrice:
+          type: number
+          description: Purchase price for context
+        rentalIncome:
+          type: number
+          description: Monthly rental income for context
+        propertyType:
+          type: string
+          description: Type of property
+        bedrooms:
+          type: integer
+          description: Number of bedrooms
+      required:
+        - address
+    IntelResponse:
+      type: object
+      properties:
+        areaOverview:
+          type: string
+          description: AI-generated overview of the street and neighbourhood
+        capitalAppreciation:
+          type: string
+          description: AI analysis of capital appreciation potential and historic trends
+        tenantDemand:
+          type: string
+          description: AI assessment of tenant demand, occupancy rates, and rental market
+        localAmenities:
+          type: string
+          description: Overview of local schools, transport, shops, and amenities
+        planningAndDevelopment:
+          type: string
+          description: Local planning activity and regeneration context
+        investmentVerdict:
+          type: string
+          description: Overall AI investment verdict for the area
+        epc:
+          $ref: "#/components/schemas/EpcData"
+        riskFactors:
+          type: array
+          items:
+            type: string
+          description: Key risk factors to be aware of
+        positiveFactors:
+          type: array
+          items:
+            type: string
+          description: Key positive factors for investment
+      required:
+        - areaOverview
+        - capitalAppreciation
+        - tenantDemand
+        - localAmenities
+        - planningAndDevelopment
+        - investmentVerdict
+        - riskFactors
+        - positiveFactors
+    EpcData:
+      type: object
+      description: EPC (Energy Performance Certificate) data from government records
+      properties:
+        floorArea:
+          type: number
+          description: Total floor area in square metres
+        epcRating:
+          type: string
+          description: EPC energy efficiency rating (A-G)
+        potentialRating:
+          type: string
+          description: Potential EPC rating if improvements made
+        constructionAge:
+          type: string
+          description: Estimated construction age band
+        propertyType:
+          type: string
+          description: Property type from EPC record
+        address:
+          type: string
+          description: Address as recorded on EPC

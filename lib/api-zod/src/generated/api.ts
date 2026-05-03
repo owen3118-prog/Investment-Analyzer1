@@ -39,6 +39,84 @@ export const ScrapePropertyResponse = zod.object({
 });
 
 /**
+ * Returns a comprehensive AI-generated property intelligence report including area analysis, EPC data, capital appreciation, tenant demand, and local amenities
+ * @summary Get AI property intelligence report
+ */
+export const GetPropertyIntelBody = zod.object({
+  address: zod.string().describe("Full property address"),
+  postcode: zod
+    .string()
+    .optional()
+    .describe("UK postcode (used for EPC lookup)"),
+  purchasePrice: zod.number().optional().describe("Purchase price for context"),
+  rentalIncome: zod
+    .number()
+    .optional()
+    .describe("Monthly rental income for context"),
+  propertyType: zod.string().optional().describe("Type of property"),
+  bedrooms: zod.number().optional().describe("Number of bedrooms"),
+});
+
+export const GetPropertyIntelResponse = zod.object({
+  areaOverview: zod
+    .string()
+    .describe("AI-generated overview of the street and neighbourhood"),
+  capitalAppreciation: zod
+    .string()
+    .describe(
+      "AI analysis of capital appreciation potential and historic trends",
+    ),
+  tenantDemand: zod
+    .string()
+    .describe(
+      "AI assessment of tenant demand, occupancy rates, and rental market",
+    ),
+  localAmenities: zod
+    .string()
+    .describe("Overview of local schools, transport, shops, and amenities"),
+  planningAndDevelopment: zod
+    .string()
+    .describe("Local planning activity and regeneration context"),
+  investmentVerdict: zod
+    .string()
+    .describe("Overall AI investment verdict for the area"),
+  epc: zod
+    .object({
+      floorArea: zod
+        .number()
+        .optional()
+        .describe("Total floor area in square metres"),
+      epcRating: zod
+        .string()
+        .optional()
+        .describe("EPC energy efficiency rating (A-G)"),
+      potentialRating: zod
+        .string()
+        .optional()
+        .describe("Potential EPC rating if improvements made"),
+      constructionAge: zod
+        .string()
+        .optional()
+        .describe("Estimated construction age band"),
+      propertyType: zod
+        .string()
+        .optional()
+        .describe("Property type from EPC record"),
+      address: zod.string().optional().describe("Address as recorded on EPC"),
+    })
+    .optional()
+    .describe(
+      "EPC (Energy Performance Certificate) data from government records",
+    ),
+  riskFactors: zod
+    .array(zod.string())
+    .describe("Key risk factors to be aware of"),
+  positiveFactors: zod
+    .array(zod.string())
+    .describe("Key positive factors for investment"),
+});
+
+/**
  * Analyses a property and returns investment score, yield, strategy, BRRR metrics, flip metrics, and AI summary
  * @summary Analyse a property investment
  */

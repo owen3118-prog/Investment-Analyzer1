@@ -163,3 +163,56 @@ export interface AnalyseResponse {
   brrr?: BrrrMetrics;
   flip?: FlipMetrics;
 }
+
+export interface IntelRequest {
+  /** Full property address */
+  address: string;
+  /** UK postcode (used for EPC lookup) */
+  postcode?: string;
+  /** Purchase price for context */
+  purchasePrice?: number;
+  /** Monthly rental income for context */
+  rentalIncome?: number;
+  /** Type of property */
+  propertyType?: string;
+  /** Number of bedrooms */
+  bedrooms?: number;
+}
+
+/**
+ * EPC (Energy Performance Certificate) data from government records
+ */
+export interface EpcData {
+  /** Total floor area in square metres */
+  floorArea?: number;
+  /** EPC energy efficiency rating (A-G) */
+  epcRating?: string;
+  /** Potential EPC rating if improvements made */
+  potentialRating?: string;
+  /** Estimated construction age band */
+  constructionAge?: string;
+  /** Property type from EPC record */
+  propertyType?: string;
+  /** Address as recorded on EPC */
+  address?: string;
+}
+
+export interface IntelResponse {
+  /** AI-generated overview of the street and neighbourhood */
+  areaOverview: string;
+  /** AI analysis of capital appreciation potential and historic trends */
+  capitalAppreciation: string;
+  /** AI assessment of tenant demand, occupancy rates, and rental market */
+  tenantDemand: string;
+  /** Overview of local schools, transport, shops, and amenities */
+  localAmenities: string;
+  /** Local planning activity and regeneration context */
+  planningAndDevelopment: string;
+  /** Overall AI investment verdict for the area */
+  investmentVerdict: string;
+  epc?: EpcData;
+  /** Key risk factors to be aware of */
+  riskFactors: string[];
+  /** Key positive factors for investment */
+  positiveFactors: string[];
+}
