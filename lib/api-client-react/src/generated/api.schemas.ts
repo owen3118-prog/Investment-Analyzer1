@@ -14,28 +14,18 @@ export interface HealthStatus {
 }
 
 export interface ScrapeRequest {
-  /** Rightmove listing URL */
   url: string;
 }
 
 export interface ScrapeResponse {
-  /** Property address */
   address: string;
-  /** Listed price in GBP */
   price?: number;
-  /** Number of bedrooms */
   bedrooms?: number;
-  /** Type of property */
   propertyType?: string;
-  /** Short property description/summary */
   description?: string;
-  /** Estimated monthly rent (if on a lettings listing) */
   monthlyRent?: number;
 }
 
-/**
- * Mortgage repayment type: repayment or interest-only
- */
 export type AnalyseRequestMortgageType =
   (typeof AnalyseRequestMortgageType)[keyof typeof AnalyseRequestMortgageType];
 
@@ -44,9 +34,6 @@ export const AnalyseRequestMortgageType = {
   "interest-only": "interest-only",
 } as const;
 
-/**
- * Investment exit strategy: rental, flip, brrr, hmo, residential
- */
 export type AnalyseRequestExitStrategy =
   (typeof AnalyseRequestExitStrategy)[keyof typeof AnalyseRequestExitStrategy];
 
@@ -59,160 +46,273 @@ export const AnalyseRequestExitStrategy = {
 } as const;
 
 export interface AnalyseRequest {
-  /** Property address */
   address: string;
-  /** Purchase price in GBP */
   purchasePrice: number;
-  /** Monthly rental income in GBP */
   rentalIncome: number;
-  /** Type of property (e.g. terraced, flat, detached) */
   propertyType?: string;
-  /** Number of bedrooms */
   bedrooms?: number;
-  /** Estimated renovation cost in GBP */
   renovationCost?: number;
-  /** Mortgage interest rate as a percentage */
   mortgageRate?: number;
-  /** Deposit percentage for initial purchase */
   depositPercent?: number;
-  /** Mortgage repayment type: repayment or interest-only */
   mortgageType?: AnalyseRequestMortgageType;
-  /** Mortgage term in years (default 25) */
   mortgageTerm?: number;
-  /** Investment exit strategy: rental, flip, brrr, hmo, residential */
   exitStrategy?: AnalyseRequestExitStrategy;
-  /** Gross Development Value — estimated post-refurb market value in GBP */
   gdv?: number;
-  /** LTV percentage to refinance at (e.g. 75) */
   refinanceLtv?: number;
-  /** Total buying costs (stamp duty, legal, survey etc.) in GBP */
   buyingCosts?: number;
-  /** Total selling costs (estate agent, legal etc.) in GBP — used for flip */
   sellingCosts?: number;
-  /** Monthly bridging finance rate as a percentage (used for flip) */
   bridgingRate?: number;
-  /** Number of months bridging finance is held (used for flip) */
   bridgingTermMonths?: number;
 }
 
-/**
- * BRRR-specific metrics (only present when GDV is provided and strategy is brrr)
- */
 export interface BrrrMetrics {
-  /** Gross Development Value in GBP */
   gdv: number;
-  /** Equity created through refurb (GDV - purchase price - renovation cost) in GBP */
   equityCreated: number;
-  /** Amount released on refinance in GBP */
   refinanceAmount: number;
-  /** LTV used for refinance calculation */
   refinanceLtv: number;
-  /** Total capital deployed (purchase + refurb + buying costs) in GBP */
   totalMoneyIn: number;
-  /** Capital still tied up after refinance in GBP (negative = money pulled out) */
   moneyLeftIn: number;
-  /** Capital recycled back to investor in GBP (0 if none) */
   moneyPulledOut: number;
-  /** Monthly repayment on refinanced mortgage in GBP */
   newMortgagePayment: number;
-  /** Monthly cashflow after refinanced mortgage in GBP */
   cashflowAfterRefinance: number;
-  /** Annual ROI based on money left in (null if nothing left in) */
   roiOnMoneyLeftIn?: number;
-  /** One of: Excellent, Good, Marginal, Poor */
   dealVerdict: string;
 }
 
-/**
- * Flip-specific metrics (buy, refurb, sell)
- */
 export interface FlipMetrics {
-  /** Gross Development Value — sale price in GBP */
   gdv: number;
-  /** Total all-in costs (purchase + refurb + buying costs + selling costs + finance) in GBP */
   totalCosts: number;
-  /** Gross profit before finance costs in GBP */
   grossProfit: number;
-  /** Net profit after all costs including finance in GBP */
   netProfit: number;
-  /** ROI as a percentage of total capital deployed */
   roi: number;
-  /** Total bridging finance cost in GBP */
   bridgingCost: number;
-  /** Selling costs (agent + legal) in GBP */
   sellingCosts: number;
-  /** One of: Excellent, Good, Marginal, Poor */
   dealVerdict: string;
 }
 
 export interface AnalyseResponse {
-  /** Investment score out of 100 */
   score: number;
-  /** Gross annual yield as a percentage */
   yield: number;
-  /** Recommended investment strategy (e.g. BRRR, Buy-to-Let, HMO, Flip) */
   strategy: string;
-  /** AI-generated investment summary */
   ai: string;
-  /** Estimated monthly cashflow after initial mortgage in GBP */
   cashflow?: number;
-  /** Estimated return on investment as a percentage */
   roi?: number;
-  /** Monthly mortgage payment on initial purchase in GBP */
   monthlyMortgage?: number;
   brrr?: BrrrMetrics;
   flip?: FlipMetrics;
 }
 
 export interface IntelRequest {
-  /** Full property address */
   address: string;
-  /** UK postcode (used for EPC lookup) */
   postcode?: string;
-  /** Purchase price for context */
   purchasePrice?: number;
-  /** Monthly rental income for context */
   rentalIncome?: number;
-  /** Type of property */
   propertyType?: string;
-  /** Number of bedrooms */
   bedrooms?: number;
 }
 
-/**
- * EPC (Energy Performance Certificate) data from government records
- */
 export interface EpcData {
-  /** Total floor area in square metres */
   floorArea?: number;
-  /** EPC energy efficiency rating (A-G) */
   epcRating?: string;
-  /** Potential EPC rating if improvements made */
   potentialRating?: string;
-  /** Estimated construction age band */
   constructionAge?: string;
-  /** Property type from EPC record */
   propertyType?: string;
-  /** Address as recorded on EPC */
   address?: string;
 }
 
 export interface IntelResponse {
-  /** AI-generated overview of the street and neighbourhood */
   areaOverview: string;
-  /** AI analysis of capital appreciation potential and historic trends */
   capitalAppreciation: string;
-  /** AI assessment of tenant demand, occupancy rates, and rental market */
   tenantDemand: string;
-  /** Overview of local schools, transport, shops, and amenities */
   localAmenities: string;
-  /** Local planning activity and regeneration context */
   planningAndDevelopment: string;
-  /** Overall AI investment verdict for the area */
+  /** Planning constraints, Article 4 directions, conservation areas, compliance info */
+  planningConstraints: string;
+  /** Demographic profile of the area including age, income, employment */
+  demographics: string;
+  /** Crime levels, types, trends vs national average */
+  crimeAnalysis: string;
+  /** Postcode-level market price history and future potential */
+  marketHistory: string;
+  /** Local regeneration, infrastructure, or development projects that could affect value */
+  localProjects: string;
   investmentVerdict: string;
   epc?: EpcData;
-  /** Key risk factors to be aware of */
   riskFactors: string[];
-  /** Key positive factors for investment */
   positiveFactors: string[];
+}
+
+/**
+ * Refurb scope: light, medium, heavy, full-gut
+ */
+export type RefurbRequestScope =
+  (typeof RefurbRequestScope)[keyof typeof RefurbRequestScope];
+
+export const RefurbRequestScope = {
+  light: "light",
+  medium: "medium",
+  heavy: "heavy",
+  "full-gut": "full-gut",
+} as const;
+
+export interface RefurbTrade {
+  trade: string;
+  quantity: number;
+  unit: string;
+}
+
+export interface RefurbRoom {
+  name: string;
+  trades: RefurbTrade[];
+}
+
+export interface RefurbRequest {
+  /** Property address or postcode for localised pricing */
+  address: string;
+  propertyType?: string;
+  bedrooms?: number;
+  /** Floor area in square metres (optional) */
+  floorAreaSqm?: number;
+  /** Refurb scope: light, medium, heavy, full-gut */
+  scope?: RefurbRequestScope;
+  rooms?: RefurbRoom[];
+}
+
+export interface TradeRate {
+  trade: string;
+  ratePerUnit: number;
+  unit: string;
+  /** Local cost vs national average (1.0 = average, 1.2 = 20% above) */
+  localMultiplier: number;
+  notes?: string;
+}
+
+export interface CostItem {
+  description: string;
+  quantity: number;
+  unit: string;
+  unitCost: number;
+  totalCost: number;
+}
+
+export interface RoomCost {
+  room: string;
+  labourCost: number;
+  materialsCost: number;
+  totalCost: number;
+  items: CostItem[];
+}
+
+export interface RefurbResponse {
+  /** Total estimated refurb cost in GBP */
+  totalCost: number;
+  /** Recommended contingency amount in GBP */
+  contingency: number;
+  totalWithContingency: number;
+  /** Estimated project duration in weeks */
+  durationWeeks: number;
+  labourCost: number;
+  materialsCost: number;
+  /** Context on local trade costs vs national average */
+  areaCostContext: string;
+  tradeRates: TradeRate[];
+  roomBreakdown: RoomCost[];
+  /** Cost-saving tips and compliance notes */
+  tips: string[];
+}
+
+export interface ComparablesRequest {
+  address: string;
+  postcode?: string;
+  propertyType?: string;
+  bedrooms?: number;
+  purchasePrice?: number;
+  rentalIncome?: number;
+}
+
+export interface ComparableProperty {
+  address: string;
+  price: number;
+  pricePerSqft?: number;
+  bedrooms: number;
+  propertyType: string;
+  distanceMiles: number;
+  /** sold, otm, rented */
+  status: string;
+  /** Sale date, listed date, or tenancy start */
+  date?: string;
+  daysOnMarket?: number;
+  notes?: string;
+  url?: string;
+}
+
+export interface ComparablesResponse {
+  soldComparables: ComparableProperty[];
+  onMarketComparables: ComparableProperty[];
+  rentalComparables: ComparableProperty[];
+  /** AI summary of the comparable evidence */
+  marketSummary: string;
+  averageSoldPrice?: number;
+  averageAskingPrice?: number;
+  averageRent?: number;
+  pricePerSqftArea?: number;
+}
+
+/**
+ * Investment strategy to optimise for
+ */
+export type FindPropertiesRequestStrategy =
+  (typeof FindPropertiesRequestStrategy)[keyof typeof FindPropertiesRequestStrategy];
+
+export const FindPropertiesRequestStrategy = {
+  rental: "rental",
+  flip: "flip",
+  brrr: "brrr",
+  hmo: "hmo",
+  residential: "residential",
+} as const;
+
+export interface FindPropertiesRequest {
+  /** Location, postcode, town or area to search */
+  location: string;
+  /** Search radius in miles (default 1) */
+  radiusMiles?: number;
+  maxPrice?: number;
+  minBedrooms?: number;
+  maxBedrooms?: number;
+  propertyTypes?: string[];
+  /** Investment strategy to optimise for */
+  strategy?: FindPropertiesRequestStrategy;
+  /** Minimum gross yield percentage */
+  minYield?: number;
+  /** Only include properties listed within this many days */
+  maxDaysListed?: number;
+  /** Additional search keywords or notes */
+  keywords?: string;
+}
+
+export interface FoundProperty {
+  address: string;
+  price: number;
+  bedrooms: number;
+  propertyType: string;
+  estimatedYield?: number;
+  estimatedRent?: number;
+  daysListed?: number;
+  /** AI explanation of why this property is a good opportunity */
+  whyInteresting: string;
+  potentialStrategy: string;
+  dealScore: number;
+  url?: string;
+  listingSource?: string;
+  priceReduced?: boolean;
+  priceReduction?: number;
+}
+
+export interface FindPropertiesResponse {
+  properties: FoundProperty[];
+  /** AI summary of the search and what was found */
+  searchSummary: string;
+  /** Market conditions in the searched area */
+  marketInsight: string;
 }

@@ -19,10 +19,16 @@ import type {
 import type {
   AnalyseRequest,
   AnalyseResponse,
+  ComparablesRequest,
+  ComparablesResponse,
   ErrorResponse,
+  FindPropertiesRequest,
+  FindPropertiesResponse,
   HealthStatus,
   IntelRequest,
   IntelResponse,
+  RefurbRequest,
+  RefurbResponse,
   ScrapeRequest,
   ScrapeResponse,
 } from "./api.schemas";
@@ -200,7 +206,7 @@ export const useScrapeProperty = <
 };
 
 /**
- * Returns a comprehensive AI-generated property intelligence report including area analysis, EPC data, capital appreciation, tenant demand, and local amenities
+ * Returns a comprehensive AI-generated property intelligence report
  * @summary Get AI property intelligence report
  */
 export const getGetPropertyIntelUrl = () => {
@@ -287,7 +293,6 @@ export const useGetPropertyIntel = <
 };
 
 /**
- * Analyses a property and returns investment score, yield, strategy, BRRR metrics, flip metrics, and AI summary
  * @summary Analyse a property investment
  */
 export const getAnalysePropertyUrl = () => {
@@ -371,4 +376,265 @@ export const useAnalyseProperty = <
   TContext
 > => {
   return useMutation(getAnalysePropertyMutationOptions(options));
+};
+
+/**
+ * Returns localised trade cost estimates by postcode/area and a full project breakdown
+ * @summary Get AI-powered refurb cost estimates
+ */
+export const getGetRefurbCostsUrl = () => {
+  return `/api/refurb`;
+};
+
+export const getRefurbCosts = async (
+  refurbRequest: RefurbRequest,
+  options?: RequestInit,
+): Promise<RefurbResponse> => {
+  return customFetch<RefurbResponse>(getGetRefurbCostsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(refurbRequest),
+  });
+};
+
+export const getGetRefurbCostsMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getRefurbCosts>>,
+    TError,
+    { data: BodyType<RefurbRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof getRefurbCosts>>,
+  TError,
+  { data: BodyType<RefurbRequest> },
+  TContext
+> => {
+  const mutationKey = ["getRefurbCosts"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof getRefurbCosts>>,
+    { data: BodyType<RefurbRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return getRefurbCosts(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GetRefurbCostsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof getRefurbCosts>>
+>;
+export type GetRefurbCostsMutationBody = BodyType<RefurbRequest>;
+export type GetRefurbCostsMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get AI-powered refurb cost estimates
+ */
+export const useGetRefurbCosts = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getRefurbCosts>>,
+    TError,
+    { data: BodyType<RefurbRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof getRefurbCosts>>,
+  TError,
+  { data: BodyType<RefurbRequest> },
+  TContext
+> => {
+  return useMutation(getGetRefurbCostsMutationOptions(options));
+};
+
+/**
+ * Returns AI-researched comparable properties (OTM, sold, rented) within 0.5 miles
+ * @summary Get comparable properties in the area
+ */
+export const getGetComparablesUrl = () => {
+  return `/api/comparables`;
+};
+
+export const getComparables = async (
+  comparablesRequest: ComparablesRequest,
+  options?: RequestInit,
+): Promise<ComparablesResponse> => {
+  return customFetch<ComparablesResponse>(getGetComparablesUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(comparablesRequest),
+  });
+};
+
+export const getGetComparablesMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getComparables>>,
+    TError,
+    { data: BodyType<ComparablesRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof getComparables>>,
+  TError,
+  { data: BodyType<ComparablesRequest> },
+  TContext
+> => {
+  const mutationKey = ["getComparables"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof getComparables>>,
+    { data: BodyType<ComparablesRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return getComparables(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GetComparablesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof getComparables>>
+>;
+export type GetComparablesMutationBody = BodyType<ComparablesRequest>;
+export type GetComparablesMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get comparable properties in the area
+ */
+export const useGetComparables = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getComparables>>,
+    TError,
+    { data: BodyType<ComparablesRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof getComparables>>,
+  TError,
+  { data: BodyType<ComparablesRequest> },
+  TContext
+> => {
+  return useMutation(getGetComparablesMutationOptions(options));
+};
+
+/**
+ * Searches online listings by criteria and returns suitable properties that may be overlooked
+ * @summary AI-powered property finder
+ */
+export const getFindPropertiesUrl = () => {
+  return `/api/find-properties`;
+};
+
+export const findProperties = async (
+  findPropertiesRequest: FindPropertiesRequest,
+  options?: RequestInit,
+): Promise<FindPropertiesResponse> => {
+  return customFetch<FindPropertiesResponse>(getFindPropertiesUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(findPropertiesRequest),
+  });
+};
+
+export const getFindPropertiesMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof findProperties>>,
+    TError,
+    { data: BodyType<FindPropertiesRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof findProperties>>,
+  TError,
+  { data: BodyType<FindPropertiesRequest> },
+  TContext
+> => {
+  const mutationKey = ["findProperties"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof findProperties>>,
+    { data: BodyType<FindPropertiesRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return findProperties(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FindPropertiesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof findProperties>>
+>;
+export type FindPropertiesMutationBody = BodyType<FindPropertiesRequest>;
+export type FindPropertiesMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary AI-powered property finder
+ */
+export const useFindProperties = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof findProperties>>,
+    TError,
+    { data: BodyType<FindPropertiesRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof findProperties>>,
+  TError,
+  { data: BodyType<FindPropertiesRequest> },
+  TContext
+> => {
+  return useMutation(getFindPropertiesMutationOptions(options));
 };

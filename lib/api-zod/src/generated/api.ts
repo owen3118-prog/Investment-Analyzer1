@@ -20,260 +20,343 @@ export const HealthCheckResponse = zod.object({
  * @summary Scrape a property listing
  */
 export const ScrapePropertyBody = zod.object({
-  url: zod.string().describe("Rightmove listing URL"),
+  url: zod.string(),
 });
 
 export const ScrapePropertyResponse = zod.object({
-  address: zod.string().describe("Property address"),
-  price: zod.number().optional().describe("Listed price in GBP"),
-  bedrooms: zod.number().optional().describe("Number of bedrooms"),
-  propertyType: zod.string().optional().describe("Type of property"),
-  description: zod
-    .string()
-    .optional()
-    .describe("Short property description\/summary"),
-  monthlyRent: zod
-    .number()
-    .optional()
-    .describe("Estimated monthly rent (if on a lettings listing)"),
+  address: zod.string(),
+  price: zod.number().optional(),
+  bedrooms: zod.number().optional(),
+  propertyType: zod.string().optional(),
+  description: zod.string().optional(),
+  monthlyRent: zod.number().optional(),
 });
 
 /**
- * Returns a comprehensive AI-generated property intelligence report including area analysis, EPC data, capital appreciation, tenant demand, and local amenities
+ * Returns a comprehensive AI-generated property intelligence report
  * @summary Get AI property intelligence report
  */
 export const GetPropertyIntelBody = zod.object({
-  address: zod.string().describe("Full property address"),
-  postcode: zod
-    .string()
-    .optional()
-    .describe("UK postcode (used for EPC lookup)"),
-  purchasePrice: zod.number().optional().describe("Purchase price for context"),
-  rentalIncome: zod
-    .number()
-    .optional()
-    .describe("Monthly rental income for context"),
-  propertyType: zod.string().optional().describe("Type of property"),
-  bedrooms: zod.number().optional().describe("Number of bedrooms"),
+  address: zod.string(),
+  postcode: zod.string().optional(),
+  purchasePrice: zod.number().optional(),
+  rentalIncome: zod.number().optional(),
+  propertyType: zod.string().optional(),
+  bedrooms: zod.number().optional(),
 });
 
 export const GetPropertyIntelResponse = zod.object({
-  areaOverview: zod
-    .string()
-    .describe("AI-generated overview of the street and neighbourhood"),
-  capitalAppreciation: zod
-    .string()
-    .describe(
-      "AI analysis of capital appreciation potential and historic trends",
-    ),
-  tenantDemand: zod
+  areaOverview: zod.string(),
+  capitalAppreciation: zod.string(),
+  tenantDemand: zod.string(),
+  localAmenities: zod.string(),
+  planningAndDevelopment: zod.string(),
+  planningConstraints: zod
     .string()
     .describe(
-      "AI assessment of tenant demand, occupancy rates, and rental market",
+      "Planning constraints, Article 4 directions, conservation areas, compliance info",
     ),
-  localAmenities: zod
+  demographics: zod
     .string()
-    .describe("Overview of local schools, transport, shops, and amenities"),
-  planningAndDevelopment: zod
+    .describe(
+      "Demographic profile of the area including age, income, employment",
+    ),
+  crimeAnalysis: zod
     .string()
-    .describe("Local planning activity and regeneration context"),
-  investmentVerdict: zod
+    .describe("Crime levels, types, trends vs national average"),
+  marketHistory: zod
     .string()
-    .describe("Overall AI investment verdict for the area"),
+    .describe("Postcode-level market price history and future potential"),
+  localProjects: zod
+    .string()
+    .describe(
+      "Local regeneration, infrastructure, or development projects that could affect value",
+    ),
+  investmentVerdict: zod.string(),
   epc: zod
     .object({
-      floorArea: zod
-        .number()
-        .optional()
-        .describe("Total floor area in square metres"),
-      epcRating: zod
-        .string()
-        .optional()
-        .describe("EPC energy efficiency rating (A-G)"),
-      potentialRating: zod
-        .string()
-        .optional()
-        .describe("Potential EPC rating if improvements made"),
-      constructionAge: zod
-        .string()
-        .optional()
-        .describe("Estimated construction age band"),
-      propertyType: zod
-        .string()
-        .optional()
-        .describe("Property type from EPC record"),
-      address: zod.string().optional().describe("Address as recorded on EPC"),
+      floorArea: zod.number().optional(),
+      epcRating: zod.string().optional(),
+      potentialRating: zod.string().optional(),
+      constructionAge: zod.string().optional(),
+      propertyType: zod.string().optional(),
+      address: zod.string().optional(),
     })
-    .optional()
-    .describe(
-      "EPC (Energy Performance Certificate) data from government records",
-    ),
-  riskFactors: zod
-    .array(zod.string())
-    .describe("Key risk factors to be aware of"),
-  positiveFactors: zod
-    .array(zod.string())
-    .describe("Key positive factors for investment"),
+    .optional(),
+  riskFactors: zod.array(zod.string()),
+  positiveFactors: zod.array(zod.string()),
 });
 
 /**
- * Analyses a property and returns investment score, yield, strategy, BRRR metrics, flip metrics, and AI summary
  * @summary Analyse a property investment
  */
 export const AnalysePropertyBody = zod.object({
-  address: zod.string().describe("Property address"),
-  purchasePrice: zod.number().describe("Purchase price in GBP"),
-  rentalIncome: zod.number().describe("Monthly rental income in GBP"),
-  propertyType: zod
-    .string()
-    .optional()
-    .describe("Type of property (e.g. terraced, flat, detached)"),
-  bedrooms: zod.number().optional().describe("Number of bedrooms"),
-  renovationCost: zod
-    .number()
-    .optional()
-    .describe("Estimated renovation cost in GBP"),
-  mortgageRate: zod
-    .number()
-    .optional()
-    .describe("Mortgage interest rate as a percentage"),
-  depositPercent: zod
-    .number()
-    .optional()
-    .describe("Deposit percentage for initial purchase"),
-  mortgageType: zod
-    .enum(["repayment", "interest-only"])
-    .optional()
-    .describe("Mortgage repayment type: repayment or interest-only"),
-  mortgageTerm: zod
-    .number()
-    .optional()
-    .describe("Mortgage term in years (default 25)"),
+  address: zod.string(),
+  purchasePrice: zod.number(),
+  rentalIncome: zod.number(),
+  propertyType: zod.string().optional(),
+  bedrooms: zod.number().optional(),
+  renovationCost: zod.number().optional(),
+  mortgageRate: zod.number().optional(),
+  depositPercent: zod.number().optional(),
+  mortgageType: zod.enum(["repayment", "interest-only"]).optional(),
+  mortgageTerm: zod.number().optional(),
   exitStrategy: zod
     .enum(["rental", "flip", "brrr", "hmo", "residential"])
-    .optional()
-    .describe("Investment exit strategy: rental, flip, brrr, hmo, residential"),
-  gdv: zod
-    .number()
-    .optional()
-    .describe(
-      "Gross Development Value — estimated post-refurb market value in GBP",
-    ),
-  refinanceLtv: zod
-    .number()
-    .optional()
-    .describe("LTV percentage to refinance at (e.g. 75)"),
-  buyingCosts: zod
-    .number()
-    .optional()
-    .describe("Total buying costs (stamp duty, legal, survey etc.) in GBP"),
-  sellingCosts: zod
-    .number()
-    .optional()
-    .describe(
-      "Total selling costs (estate agent, legal etc.) in GBP — used for flip",
-    ),
-  bridgingRate: zod
-    .number()
-    .optional()
-    .describe("Monthly bridging finance rate as a percentage (used for flip)"),
-  bridgingTermMonths: zod
-    .number()
-    .optional()
-    .describe("Number of months bridging finance is held (used for flip)"),
+    .optional(),
+  gdv: zod.number().optional(),
+  refinanceLtv: zod.number().optional(),
+  buyingCosts: zod.number().optional(),
+  sellingCosts: zod.number().optional(),
+  bridgingRate: zod.number().optional(),
+  bridgingTermMonths: zod.number().optional(),
 });
 
 export const AnalysePropertyResponse = zod.object({
-  score: zod.number().describe("Investment score out of 100"),
-  yield: zod.number().describe("Gross annual yield as a percentage"),
-  strategy: zod
-    .string()
-    .describe(
-      "Recommended investment strategy (e.g. BRRR, Buy-to-Let, HMO, Flip)",
-    ),
-  ai: zod.string().describe("AI-generated investment summary"),
-  cashflow: zod
-    .number()
-    .optional()
-    .describe("Estimated monthly cashflow after initial mortgage in GBP"),
-  roi: zod
-    .number()
-    .optional()
-    .describe("Estimated return on investment as a percentage"),
-  monthlyMortgage: zod
-    .number()
-    .optional()
-    .describe("Monthly mortgage payment on initial purchase in GBP"),
+  score: zod.number(),
+  yield: zod.number(),
+  strategy: zod.string(),
+  ai: zod.string(),
+  cashflow: zod.number().optional(),
+  roi: zod.number().optional(),
+  monthlyMortgage: zod.number().optional(),
   brrr: zod
     .object({
-      gdv: zod.number().describe("Gross Development Value in GBP"),
-      equityCreated: zod
-        .number()
-        .describe(
-          "Equity created through refurb (GDV - purchase price - renovation cost) in GBP",
-        ),
-      refinanceAmount: zod
-        .number()
-        .describe("Amount released on refinance in GBP"),
-      refinanceLtv: zod.number().describe("LTV used for refinance calculation"),
-      totalMoneyIn: zod
-        .number()
-        .describe(
-          "Total capital deployed (purchase + refurb + buying costs) in GBP",
-        ),
-      moneyLeftIn: zod
-        .number()
-        .describe(
-          "Capital still tied up after refinance in GBP (negative = money pulled out)",
-        ),
-      moneyPulledOut: zod
-        .number()
-        .describe("Capital recycled back to investor in GBP (0 if none)"),
-      newMortgagePayment: zod
-        .number()
-        .describe("Monthly repayment on refinanced mortgage in GBP"),
-      cashflowAfterRefinance: zod
-        .number()
-        .describe("Monthly cashflow after refinanced mortgage in GBP"),
-      roiOnMoneyLeftIn: zod
-        .number()
-        .optional()
-        .describe(
-          "Annual ROI based on money left in (null if nothing left in)",
-        ),
-      dealVerdict: zod
-        .string()
-        .describe("One of: Excellent, Good, Marginal, Poor"),
+      gdv: zod.number(),
+      equityCreated: zod.number(),
+      refinanceAmount: zod.number(),
+      refinanceLtv: zod.number(),
+      totalMoneyIn: zod.number(),
+      moneyLeftIn: zod.number(),
+      moneyPulledOut: zod.number(),
+      newMortgagePayment: zod.number(),
+      cashflowAfterRefinance: zod.number(),
+      roiOnMoneyLeftIn: zod.number().optional(),
+      dealVerdict: zod.string(),
     })
-    .optional()
-    .describe(
-      "BRRR-specific metrics (only present when GDV is provided and strategy is brrr)",
-    ),
+    .optional(),
   flip: zod
     .object({
-      gdv: zod.number().describe("Gross Development Value — sale price in GBP"),
-      totalCosts: zod
+      gdv: zod.number(),
+      totalCosts: zod.number(),
+      grossProfit: zod.number(),
+      netProfit: zod.number(),
+      roi: zod.number(),
+      bridgingCost: zod.number(),
+      sellingCosts: zod.number(),
+      dealVerdict: zod.string(),
+    })
+    .optional(),
+});
+
+/**
+ * Returns localised trade cost estimates by postcode/area and a full project breakdown
+ * @summary Get AI-powered refurb cost estimates
+ */
+export const GetRefurbCostsBody = zod.object({
+  address: zod
+    .string()
+    .describe("Property address or postcode for localised pricing"),
+  propertyType: zod.string().optional(),
+  bedrooms: zod.number().optional(),
+  floorAreaSqm: zod
+    .number()
+    .optional()
+    .describe("Floor area in square metres (optional)"),
+  scope: zod
+    .enum(["light", "medium", "heavy", "full-gut"])
+    .optional()
+    .describe("Refurb scope: light, medium, heavy, full-gut"),
+  rooms: zod
+    .array(
+      zod.object({
+        name: zod.string(),
+        trades: zod.array(
+          zod.object({
+            trade: zod.string(),
+            quantity: zod.number(),
+            unit: zod.string(),
+          }),
+        ),
+      }),
+    )
+    .optional(),
+});
+
+export const GetRefurbCostsResponse = zod.object({
+  totalCost: zod.number().describe("Total estimated refurb cost in GBP"),
+  contingency: zod.number().describe("Recommended contingency amount in GBP"),
+  totalWithContingency: zod.number(),
+  durationWeeks: zod.number().describe("Estimated project duration in weeks"),
+  labourCost: zod.number(),
+  materialsCost: zod.number(),
+  areaCostContext: zod
+    .string()
+    .describe("Context on local trade costs vs national average"),
+  tradeRates: zod.array(
+    zod.object({
+      trade: zod.string(),
+      ratePerUnit: zod.number(),
+      unit: zod.string(),
+      localMultiplier: zod
         .number()
         .describe(
-          "Total all-in costs (purchase + refurb + buying costs + selling costs + finance) in GBP",
+          "Local cost vs national average (1.0 = average, 1.2 = 20% above)",
         ),
-      grossProfit: zod
-        .number()
-        .describe("Gross profit before finance costs in GBP"),
-      netProfit: zod
-        .number()
-        .describe("Net profit after all costs including finance in GBP"),
-      roi: zod
-        .number()
-        .describe("ROI as a percentage of total capital deployed"),
-      bridgingCost: zod.number().describe("Total bridging finance cost in GBP"),
-      sellingCosts: zod
-        .number()
-        .describe("Selling costs (agent + legal) in GBP"),
-      dealVerdict: zod
+      notes: zod.string().optional(),
+    }),
+  ),
+  roomBreakdown: zod.array(
+    zod.object({
+      room: zod.string(),
+      labourCost: zod.number(),
+      materialsCost: zod.number(),
+      totalCost: zod.number(),
+      items: zod.array(
+        zod.object({
+          description: zod.string(),
+          quantity: zod.number(),
+          unit: zod.string(),
+          unitCost: zod.number(),
+          totalCost: zod.number(),
+        }),
+      ),
+    }),
+  ),
+  tips: zod
+    .array(zod.string())
+    .describe("Cost-saving tips and compliance notes"),
+});
+
+/**
+ * Returns AI-researched comparable properties (OTM, sold, rented) within 0.5 miles
+ * @summary Get comparable properties in the area
+ */
+export const GetComparablesBody = zod.object({
+  address: zod.string(),
+  postcode: zod.string().optional(),
+  propertyType: zod.string().optional(),
+  bedrooms: zod.number().optional(),
+  purchasePrice: zod.number().optional(),
+  rentalIncome: zod.number().optional(),
+});
+
+export const GetComparablesResponse = zod.object({
+  soldComparables: zod.array(
+    zod.object({
+      address: zod.string(),
+      price: zod.number(),
+      pricePerSqft: zod.number().optional(),
+      bedrooms: zod.number(),
+      propertyType: zod.string(),
+      distanceMiles: zod.number(),
+      status: zod.string().describe("sold, otm, rented"),
+      date: zod
         .string()
-        .describe("One of: Excellent, Good, Marginal, Poor"),
-    })
+        .optional()
+        .describe("Sale date, listed date, or tenancy start"),
+      daysOnMarket: zod.number().optional(),
+      notes: zod.string().optional(),
+      url: zod.string().optional(),
+    }),
+  ),
+  onMarketComparables: zod.array(
+    zod.object({
+      address: zod.string(),
+      price: zod.number(),
+      pricePerSqft: zod.number().optional(),
+      bedrooms: zod.number(),
+      propertyType: zod.string(),
+      distanceMiles: zod.number(),
+      status: zod.string().describe("sold, otm, rented"),
+      date: zod
+        .string()
+        .optional()
+        .describe("Sale date, listed date, or tenancy start"),
+      daysOnMarket: zod.number().optional(),
+      notes: zod.string().optional(),
+      url: zod.string().optional(),
+    }),
+  ),
+  rentalComparables: zod.array(
+    zod.object({
+      address: zod.string(),
+      price: zod.number(),
+      pricePerSqft: zod.number().optional(),
+      bedrooms: zod.number(),
+      propertyType: zod.string(),
+      distanceMiles: zod.number(),
+      status: zod.string().describe("sold, otm, rented"),
+      date: zod
+        .string()
+        .optional()
+        .describe("Sale date, listed date, or tenancy start"),
+      daysOnMarket: zod.number().optional(),
+      notes: zod.string().optional(),
+      url: zod.string().optional(),
+    }),
+  ),
+  marketSummary: zod.string().describe("AI summary of the comparable evidence"),
+  averageSoldPrice: zod.number().optional(),
+  averageAskingPrice: zod.number().optional(),
+  averageRent: zod.number().optional(),
+  pricePerSqftArea: zod.number().optional(),
+});
+
+/**
+ * Searches online listings by criteria and returns suitable properties that may be overlooked
+ * @summary AI-powered property finder
+ */
+export const FindPropertiesBody = zod.object({
+  location: zod.string().describe("Location, postcode, town or area to search"),
+  radiusMiles: zod
+    .number()
     .optional()
-    .describe("Flip-specific metrics (buy, refurb, sell)"),
+    .describe("Search radius in miles (default 1)"),
+  maxPrice: zod.number().optional(),
+  minBedrooms: zod.number().optional(),
+  maxBedrooms: zod.number().optional(),
+  propertyTypes: zod.array(zod.string()).optional(),
+  strategy: zod
+    .enum(["rental", "flip", "brrr", "hmo", "residential"])
+    .optional()
+    .describe("Investment strategy to optimise for"),
+  minYield: zod.number().optional().describe("Minimum gross yield percentage"),
+  maxDaysListed: zod
+    .number()
+    .optional()
+    .describe("Only include properties listed within this many days"),
+  keywords: zod
+    .string()
+    .optional()
+    .describe("Additional search keywords or notes"),
+});
+
+export const FindPropertiesResponse = zod.object({
+  properties: zod.array(
+    zod.object({
+      address: zod.string(),
+      price: zod.number(),
+      bedrooms: zod.number(),
+      propertyType: zod.string(),
+      estimatedYield: zod.number().optional(),
+      estimatedRent: zod.number().optional(),
+      daysListed: zod.number().optional(),
+      whyInteresting: zod
+        .string()
+        .describe("AI explanation of why this property is a good opportunity"),
+      potentialStrategy: zod.string(),
+      dealScore: zod.number(),
+      url: zod.string().optional(),
+      listingSource: zod.string().optional(),
+      priceReduced: zod.boolean().optional(),
+      priceReduction: zod.number().optional(),
+    }),
+  ),
+  searchSummary: zod
+    .string()
+    .describe("AI summary of the search and what was found"),
+  marketInsight: zod
+    .string()
+    .describe("Market conditions in the searched area"),
 });

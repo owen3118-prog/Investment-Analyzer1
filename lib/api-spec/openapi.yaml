@@ -58,7 +58,7 @@ paths:
       operationId: getPropertyIntel
       tags: [analyse]
       summary: Get AI property intelligence report
-      description: Returns a comprehensive AI-generated property intelligence report including area analysis, EPC data, capital appreciation, tenant demand, and local amenities
+      description: Returns a comprehensive AI-generated property intelligence report
       requestBody:
         required: true
         content:
@@ -83,7 +83,6 @@ paths:
       operationId: analyseProperty
       tags: [analyse]
       summary: Analyse a property investment
-      description: Analyses a property and returns investment score, yield, strategy, BRRR metrics, flip metrics, and AI summary
       requestBody:
         required: true
         content:
@@ -97,6 +96,81 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AnalyseResponse"
+  /refurb:
+    post:
+      operationId: getRefurbCosts
+      tags: [analyse]
+      summary: Get AI-powered refurb cost estimates
+      description: Returns localised trade cost estimates by postcode/area and a full project breakdown
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefurbRequest"
+      responses:
+        "200":
+          description: Refurb cost estimates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RefurbResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /comparables:
+    post:
+      operationId: getComparables
+      tags: [analyse]
+      summary: Get comparable properties in the area
+      description: Returns AI-researched comparable properties (OTM, sold, rented) within 0.5 miles
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComparablesRequest"
+      responses:
+        "200":
+          description: Comparable properties
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComparablesResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /find-properties:
+    post:
+      operationId: findProperties
+      tags: [analyse]
+      summary: AI-powered property finder
+      description: Searches online listings by criteria and returns suitable properties that may be overlooked
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FindPropertiesRequest"
+      responses:
+        "200":
+          description: Found properties
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FindPropertiesResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     ErrorResponse:
@@ -118,7 +192,6 @@ components:
       properties:
         url:
           type: string
-          description: Rightmove listing URL
       required:
         - url
     ScrapeResponse:
@@ -126,22 +199,16 @@ components:
       properties:
         address:
           type: string
-          description: Property address
         price:
           type: number
-          description: Listed price in GBP
         bedrooms:
           type: integer
-          description: Number of bedrooms
         propertyType:
           type: string
-          description: Type of property
         description:
           type: string
-          description: Short property description/summary
         monthlyRent:
           type: number
-          description: Estimated monthly rent (if on a lettings listing)
       required:
         - address
     AnalyseRequest:
@@ -149,57 +216,40 @@ components:
       properties:
         address:
           type: string
-          description: Property address
         purchasePrice:
           type: number
-          description: Purchase price in GBP
         rentalIncome:
           type: number
-          description: Monthly rental income in GBP
         propertyType:
           type: string
-          description: Type of property (e.g. terraced, flat, detached)
         bedrooms:
           type: integer
-          description: Number of bedrooms
         renovationCost:
           type: number
-          description: Estimated renovation cost in GBP
         mortgageRate:
           type: number
-          description: Mortgage interest rate as a percentage
         depositPercent:
           type: number
-          description: Deposit percentage for initial purchase
         mortgageType:
           type: string
-          description: "Mortgage repayment type: repayment or interest-only"
           enum: [repayment, interest-only]
         mortgageTerm:
           type: number
-          description: Mortgage term in years (default 25)
         exitStrategy:
           type: string
-          description: "Investment exit strategy: rental, flip, brrr, hmo, residential"
           enum: [rental, flip, brrr, hmo, residential]
         gdv:
           type: number
-          description: Gross Development Value — estimated post-refurb market value in GBP
         refinanceLtv:
           type: number
-          description: LTV percentage to refinance at (e.g. 75)
         buyingCosts:
           type: number
-          description: Total buying costs (stamp duty, legal, survey etc.) in GBP
         sellingCosts:
           type: number
-          description: Total selling costs (estate agent, legal etc.) in GBP — used for flip
         bridgingRate:
           type: number
-          description: Monthly bridging finance rate as a percentage (used for flip)
         bridgingTermMonths:
           type: number
-          description: Number of months bridging finance is held (used for flip)
       required:
         - address
         - purchasePrice
@@ -209,25 +259,18 @@ components:
       properties:
         score:
           type: number
-          description: Investment score out of 100
         yield:
           type: number
-          description: Gross annual yield as a percentage
         strategy:
           type: string
-          description: Recommended investment strategy (e.g. BRRR, Buy-to-Let, HMO, Flip)
         ai:
           type: string
-          description: AI-generated investment summary
         cashflow:
           type: number
-          description: Estimated monthly cashflow after initial mortgage in GBP
         roi:
           type: number
-          description: Estimated return on investment as a percentage
         monthlyMortgage:
           type: number
-          description: Monthly mortgage payment on initial purchase in GBP
         brrr:
           $ref: "#/components/schemas/BrrrMetrics"
         flip:
@@ -239,41 +282,29 @@ components:
         - ai
     BrrrMetrics:
       type: object
-      description: BRRR-specific metrics (only present when GDV is provided and strategy is brrr)
       properties:
         gdv:
           type: number
-          description: Gross Development Value in GBP
         equityCreated:
           type: number
-          description: Equity created through refurb (GDV - purchase price - renovation cost) in GBP
         refinanceAmount:
           type: number
-          description: Amount released on refinance in GBP
         refinanceLtv:
           type: number
-          description: LTV used for refinance calculation
         totalMoneyIn:
           type: number
-          description: Total capital deployed (purchase + refurb + buying costs) in GBP
         moneyLeftIn:
           type: number
-          description: Capital still tied up after refinance in GBP (negative = money pulled out)
         moneyPulledOut:
           type: number
-          description: Capital recycled back to investor in GBP (0 if none)
         newMortgagePayment:
           type: number
-          description: Monthly repayment on refinanced mortgage in GBP
         cashflowAfterRefinance:
           type: number
-          description: Monthly cashflow after refinanced mortgage in GBP
         roiOnMoneyLeftIn:
           type: number
-          description: Annual ROI based on money left in (null if nothing left in)
         dealVerdict:
           type: string
-          description: "One of: Excellent, Good, Marginal, Poor"
       required:
         - gdv
         - equityCreated
@@ -287,32 +318,23 @@ components:
         - dealVerdict
     FlipMetrics:
       type: object
-      description: Flip-specific metrics (buy, refurb, sell)
       properties:
         gdv:
           type: number
-          description: Gross Development Value — sale price in GBP
         totalCosts:
           type: number
-          description: Total all-in costs (purchase + refurb + buying costs + selling costs + finance) in GBP
         grossProfit:
           type: number
-          description: Gross profit before finance costs in GBP
         netProfit:
           type: number
-          description: Net profit after all costs including finance in GBP
         roi:
           type: number
-          description: ROI as a percentage of total capital deployed
         bridgingCost:
           type: number
-          description: Total bridging finance cost in GBP
         sellingCosts:
           type: number
-          description: Selling costs (agent + legal) in GBP
         dealVerdict:
           type: string
-          description: "One of: Excellent, Good, Marginal, Poor"
       required:
         - gdv
         - totalCosts
@@ -327,22 +349,16 @@ components:
       properties:
         address:
           type: string
-          description: Full property address
         postcode:
           type: string
-          description: UK postcode (used for EPC lookup)
         purchasePrice:
           type: number
-          description: Purchase price for context
         rentalIncome:
           type: number
-          description: Monthly rental income for context
         propertyType:
           type: string
-          description: Type of property
         bedrooms:
           type: integer
-          description: Number of bedrooms
       required:
         - address
     IntelResponse:
@@ -350,62 +366,392 @@ components:
       properties:
         areaOverview:
           type: string
-          description: AI-generated overview of the street and neighbourhood
         capitalAppreciation:
           type: string
-          description: AI analysis of capital appreciation potential and historic trends
         tenantDemand:
           type: string
-          description: AI assessment of tenant demand, occupancy rates, and rental market
         localAmenities:
           type: string
-          description: Overview of local schools, transport, shops, and amenities
         planningAndDevelopment:
           type: string
-          description: Local planning activity and regeneration context
+        planningConstraints:
+          type: string
+          description: Planning constraints, Article 4 directions, conservation areas, compliance info
+        demographics:
+          type: string
+          description: Demographic profile of the area including age, income, employment
+        crimeAnalysis:
+          type: string
+          description: Crime levels, types, trends vs national average
+        marketHistory:
+          type: string
+          description: Postcode-level market price history and future potential
+        localProjects:
+          type: string
+          description: Local regeneration, infrastructure, or development projects that could affect value
         investmentVerdict:
           type: string
-          description: Overall AI investment verdict for the area
         epc:
           $ref: "#/components/schemas/EpcData"
         riskFactors:
           type: array
           items:
             type: string
-          description: Key risk factors to be aware of
         positiveFactors:
           type: array
           items:
             type: string
-          description: Key positive factors for investment
       required:
         - areaOverview
         - capitalAppreciation
         - tenantDemand
         - localAmenities
         - planningAndDevelopment
+        - planningConstraints
+        - demographics
+        - crimeAnalysis
+        - marketHistory
+        - localProjects
         - investmentVerdict
         - riskFactors
         - positiveFactors
     EpcData:
       type: object
-      description: EPC (Energy Performance Certificate) data from government records
       properties:
         floorArea:
           type: number
-          description: Total floor area in square metres
         epcRating:
           type: string
-          description: EPC energy efficiency rating (A-G)
         potentialRating:
           type: string
-          description: Potential EPC rating if improvements made
         constructionAge:
           type: string
-          description: Estimated construction age band
         propertyType:
           type: string
-          description: Property type from EPC record
         address:
           type: string
-          description: Address as recorded on EPC
+    RefurbRequest:
+      type: object
+      properties:
+        address:
+          type: string
+          description: Property address or postcode for localised pricing
+        propertyType:
+          type: string
+        bedrooms:
+          type: integer
+        floorAreaSqm:
+          type: number
+          description: Floor area in square metres (optional)
+        scope:
+          type: string
+          description: "Refurb scope: light, medium, heavy, full-gut"
+          enum: [light, medium, heavy, full-gut]
+        rooms:
+          type: array
+          items:
+            $ref: "#/components/schemas/RefurbRoom"
+      required:
+        - address
+    RefurbRoom:
+      type: object
+      properties:
+        name:
+          type: string
+        trades:
+          type: array
+          items:
+            $ref: "#/components/schemas/RefurbTrade"
+      required:
+        - name
+        - trades
+    RefurbTrade:
+      type: object
+      properties:
+        trade:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+      required:
+        - trade
+        - quantity
+        - unit
+    RefurbResponse:
+      type: object
+      properties:
+        totalCost:
+          type: number
+          description: Total estimated refurb cost in GBP
+        contingency:
+          type: number
+          description: Recommended contingency amount in GBP
+        totalWithContingency:
+          type: number
+        durationWeeks:
+          type: number
+          description: Estimated project duration in weeks
+        labourCost:
+          type: number
+        materialsCost:
+          type: number
+        areaCostContext:
+          type: string
+          description: Context on local trade costs vs national average
+        tradeRates:
+          type: array
+          items:
+            $ref: "#/components/schemas/TradeRate"
+        roomBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoomCost"
+        tips:
+          type: array
+          items:
+            type: string
+          description: Cost-saving tips and compliance notes
+      required:
+        - totalCost
+        - contingency
+        - totalWithContingency
+        - durationWeeks
+        - labourCost
+        - materialsCost
+        - areaCostContext
+        - tradeRates
+        - roomBreakdown
+        - tips
+    TradeRate:
+      type: object
+      properties:
+        trade:
+          type: string
+        ratePerUnit:
+          type: number
+        unit:
+          type: string
+        localMultiplier:
+          type: number
+          description: Local cost vs national average (1.0 = average, 1.2 = 20% above)
+        notes:
+          type: string
+      required:
+        - trade
+        - ratePerUnit
+        - unit
+        - localMultiplier
+    RoomCost:
+      type: object
+      properties:
+        room:
+          type: string
+        labourCost:
+          type: number
+        materialsCost:
+          type: number
+        totalCost:
+          type: number
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CostItem"
+      required:
+        - room
+        - labourCost
+        - materialsCost
+        - totalCost
+        - items
+    CostItem:
+      type: object
+      properties:
+        description:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        unitCost:
+          type: number
+        totalCost:
+          type: number
+      required:
+        - description
+        - quantity
+        - unit
+        - unitCost
+        - totalCost
+    ComparablesRequest:
+      type: object
+      properties:
+        address:
+          type: string
+        postcode:
+          type: string
+        propertyType:
+          type: string
+        bedrooms:
+          type: integer
+        purchasePrice:
+          type: number
+        rentalIncome:
+          type: number
+      required:
+        - address
+    ComparablesResponse:
+      type: object
+      properties:
+        soldComparables:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComparableProperty"
+        onMarketComparables:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComparableProperty"
+        rentalComparables:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComparableProperty"
+        marketSummary:
+          type: string
+          description: AI summary of the comparable evidence
+        averageSoldPrice:
+          type: number
+        averageAskingPrice:
+          type: number
+        averageRent:
+          type: number
+        pricePerSqftArea:
+          type: number
+      required:
+        - soldComparables
+        - onMarketComparables
+        - rentalComparables
+        - marketSummary
+    ComparableProperty:
+      type: object
+      properties:
+        address:
+          type: string
+        price:
+          type: number
+        pricePerSqft:
+          type: number
+        bedrooms:
+          type: integer
+        propertyType:
+          type: string
+        distanceMiles:
+          type: number
+        status:
+          type: string
+          description: "sold, otm, rented"
+        date:
+          type: string
+          description: Sale date, listed date, or tenancy start
+        daysOnMarket:
+          type: integer
+        notes:
+          type: string
+        url:
+          type: string
+      required:
+        - address
+        - price
+        - bedrooms
+        - propertyType
+        - distanceMiles
+        - status
+    FindPropertiesRequest:
+      type: object
+      properties:
+        location:
+          type: string
+          description: Location, postcode, town or area to search
+        radiusMiles:
+          type: number
+          description: Search radius in miles (default 1)
+        maxPrice:
+          type: number
+        minBedrooms:
+          type: integer
+        maxBedrooms:
+          type: integer
+        propertyTypes:
+          type: array
+          items:
+            type: string
+        strategy:
+          type: string
+          description: Investment strategy to optimise for
+          enum: [rental, flip, brrr, hmo, residential]
+        minYield:
+          type: number
+          description: Minimum gross yield percentage
+        maxDaysListed:
+          type: integer
+          description: Only include properties listed within this many days
+        keywords:
+          type: string
+          description: Additional search keywords or notes
+      required:
+        - location
+    FindPropertiesResponse:
+      type: object
+      properties:
+        properties:
+          type: array
+          items:
+            $ref: "#/components/schemas/FoundProperty"
+        searchSummary:
+          type: string
+          description: AI summary of the search and what was found
+        marketInsight:
+          type: string
+          description: Market conditions in the searched area
+      required:
+        - properties
+        - searchSummary
+        - marketInsight
+    FoundProperty:
+      type: object
+      properties:
+        address:
+          type: string
+        price:
+          type: number
+        bedrooms:
+          type: integer
+        propertyType:
+          type: string
+        estimatedYield:
+          type: number
+        estimatedRent:
+          type: number
+        daysListed:
+          type: integer
+        whyInteresting:
+          type: string
+          description: AI explanation of why this property is a good opportunity
+        potentialStrategy:
+          type: string
+        dealScore:
+          type: number
+        url:
+          type: string
+        listingSource:
+          type: string
+        priceReduced:
+          type: boolean
+        priceReduction:
+          type: number
+      required:
+        - address
+        - price
+        - bedrooms
+        - propertyType
+        - whyInteresting
+        - potentialStrategy
+        - dealScore
