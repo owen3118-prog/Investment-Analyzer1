@@ -5,6 +5,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import Compare from "@/pages/Compare";
+import Refurb from "@/pages/Refurb";
+import Finder from "@/pages/Finder";
 
 const queryClient = new QueryClient();
 
@@ -13,6 +15,8 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/compare" component={Compare} />
+      <Route path="/refurb" component={Refurb} />
+      <Route path="/finder" component={Finder} />
       <Route component={NotFound} />
     </Switch>
   );
